@@ -1300,7 +1300,6 @@
             let _gameIframeSrc = null;
             let isFullscreen = false;
             let activeControlSurface = null;
-            const fullscreenExitKeys = new Set();
             let fullscreenExitHoldTimer = null;
 
             function clearFullscreenExitHold() {
@@ -1308,36 +1307,26 @@
                     window.clearTimeout(fullscreenExitHoldTimer);
                     fullscreenExitHoldTimer = null;
                 }
-                fullscreenExitKeys.clear();
-            }
-
-            function isFullscreenExitKey(event) {
-                const isEscape = event.key === 'Escape' || event.code === 'Escape';
-                const isControl = event.key === 'Control' || event.code?.startsWith('Control');
-                return { isEscape, isControl };
             }
 
             function handleFullscreenExitKeydown(event) {
-                if (!isFullscreen) return;
-                const { isEscape, isControl } = isFullscreenExitKey(event);
-                if (isControl) fullscreenExitKeys.add('Control');
-                if (isEscape) {
-                    fullscreenExitKeys.add('Escape');
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                }
-                if (!fullscreenExitKeys.has('Control') || !fullscreenExitKeys.has('Escape') || fullscreenExitHoldTimer !== null) return;
+                if (!document.fullscreenElement) return;
+                const isEscape = event.key === 'Escape' || event.code === 'Escape';
+                const isF11 = event.key === 'F11' || event.code === 'F11';
+                if (isEscape || isF11) event.preventDefault();
+                if (!isEscape) return;
+                event.stopImmediatePropagation();
+                if (fullscreenExitHoldTimer !== null) return;
 
                 fullscreenExitHoldTimer = window.setTimeout(() => {
                     fullscreenExitHoldTimer = null;
-                    if (!isFullscreen || !fullscreenExitKeys.has('Control') || !fullscreenExitKeys.has('Escape')) return;
+                    if (!document.fullscreenElement) return;
                     setFullscreen(false);
-                }, 1000);
+                }, 1200);
             }
 
             function handleFullscreenExitKeyup(event) {
-                const { isEscape, isControl } = isFullscreenExitKey(event);
-                if (!isEscape && !isControl) return;
+                if (event.key !== 'Escape' && event.code !== 'Escape') return;
                 clearFullscreenExitHold();
             }
 
@@ -1359,9 +1348,12 @@
                 }, true);
             }
 
-            function setFullscreen(enabled) {
-                isFullscreen = Boolean(enabled);
-                if (!isFullscreen) clearFullscreenExitHold();
+            function syncFullscreenState() {
+                isFullscreen = Boolean(document.fullscreenElement);
+                if (!isFullscreen) {
+                    clearFullscreenExitHold();
+                    navigator.keyboard?.unlock();
+                }
                 document.body.classList.toggle('browser-fullscreen', isFullscreen);
                 if (isFullscreen) document.body.classList.remove('game-controls-peek');
                 document.body.classList.toggle('always-show-top-bar', alwaysShowTopBar);
@@ -1374,6 +1366,35 @@
                 fullscreenBtn.setAttribute('aria-label', fullscreenBtn.title);
                 if (!isFullscreen && activeControlSurface === 'game') hideGameNav();
             }
+
+            async function setFullscreen(enabled) {
+                if (enabled) {
+                    if (document.fullscreenElement) return;
+                    try {
+                        await document.documentElement.requestFullscreen();
+                    } catch (error) {
+                        console.error('Unable to enter fullscreen:', error);
+                        return;
+                    }
+                    if (navigator.keyboard?.lock) {
+                        try {
+                            await navigator.keyboard.lock(['Escape', 'F11']);
+                        } catch (error) {
+                            console.error('Unable to lock Escape and F11:', error);
+                        }
+                    } else {
+                        alert('This browser can’t lock Esc, so tapping Esc will exit.');
+                    }
+                } else if (document.fullscreenElement) {
+                    try {
+                        await document.exitFullscreen();
+                    } catch (error) {
+                        console.error('Unable to exit fullscreen:', error);
+                    }
+                }
+            }
+
+            document.addEventListener('fullscreenchange', syncFullscreenState);
 
             function closeGame() {
                 const previousFrame = gameIframe;
@@ -1401,7 +1422,6 @@
                     activeControlSurface = state.page === 'tools' || state.page === 'utilities' ? 'tools' : null;
                     document.body.classList.toggle('tools-controls-active', activeControlSurface === 'tools');
                     document.body.classList.remove('game-controls-active', 'tools-fullscreen');
-                    isFullscreen = false;
                     nav.classList.remove('game-nav-hidden');
                     pageIframe.style.display = 'block';
                     gameContainer.style.display = 'none';
