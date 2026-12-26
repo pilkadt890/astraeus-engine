@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="./assets/liquid-glass/glass-mode.js"></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/browser-glass.css">
+    <script id="aurora-liquid-glass-runtime" src="./assets/liquid-glass/liquid-glass-filter.js" defer></script>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./assets/liquid-glass/glass-mode.css">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+    <title>Aurora Engine | Home</title>
+    <link rel="stylesheet" href="./all.css?login.live.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="./assets/liquid-glass/liquid-glass.css" id="aurora-liquid-glass">
+    <link rel="stylesheet" href="./assets/aurora-page-entry.css">
+    <script src="./assets/aurora-page-entry.js" defer></script>
+    <script src="./assets/liquid-glass/nav-scroll-bridge.js" defer></script>
+    <script>
+        try {
+            if (localStorage.getItem('aurora-animations') === 'false') {
+                document.documentElement.classList.add('no-animations');
+            }
+        } catch (error) {}
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --home-bg: #f3f5fb;
+            --home-surface: rgba(255, 255, 255, .82);
+            --home-card: #fff;
+            --home-text: #101426;
+            --home-muted: #697087;
+            --home-border: rgba(22, 31, 59, .09);
+            --home-accent: #7258f5;
+            --home-accent-2: #29b7dc;
+            --home-search-glass: rgba(255, 255, 255, .58);
+            --home-search-border: rgba(255, 255, 255, .78);
+            --home-shadow: 0 16px 50px rgba(43, 47, 83, .08);
+        }
+        body.dark {
+            color-scheme: dark;
+            --home-bg: #080d19;
+            --home-surface: rgba(17, 23, 40, .82);
+            --home-card: #11182a;
+            --home-text: #f3f5ff;
+            --home-muted: #9ba5bd;
+            --home-border: rgba(193, 205, 255, .1);
+            --home-accent: #9b87ff;
+            --home-accent-2: #50d6ef;
+            --home-search-glass: rgba(24, 30, 48, .68);
+            --home-search-border: rgba(216, 223, 255, .14);
+            --home-shadow: 0 18px 60px rgba(0, 0, 0, .25);
+        }
+        html, body { min-height: 100%; background: var(--home-bg); }
+        body {
+            color: var(--home-text);
+            overflow-x: hidden;
+            user-select: text;
+            background-image: radial-gradient(ellipse at 50% -20%, rgba(114, 88, 245, .13), transparent 50%);
+            transition: background-color .25s ease, color .25s ease;
+        }
+        body.dark { background-image: radial-gradient(ellipse at 50% -20%, rgba(87, 76, 206, .2), transparent 48%); }
+        body.dark .search-results { background: rgba(22, 27, 48, .58); border-color: rgba(216,223,255,.22); box-shadow: inset 0 1px 1px rgba(255,255,255,.16), inset 0 -3px 6px rgba(0,0,0,.24), 0 18px 42px rgba(0,0,0,.34); }
+        .page { width: min(1440px, 100%); box-sizing: border-box; padding: 112px clamp(20px, 5.5vw, 84px) 72px; margin: 0 auto; }
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: visible;
+            min-height: 500px;
+            box-sizing: border-box;
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            padding: 96px clamp(44px, 8vw, 110px) 90px;
+            text-align: center;
+            border: 1px solid var(--home-border);
+            border-radius: 30px;
+            background: linear-gradient(135deg, rgba(116, 92, 242, .12), transparent 45%), linear-gradient(315deg, rgba(51, 201, 231, .1), transparent 46%), var(--home-surface);
+            box-shadow: var(--home-shadow);
+        }
+        .hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(1px); pointer-events: none; }
+        .hero::before { width: 340px; height: 340px; right: -105px; top: -180px; background: radial-gradient(circle, rgba(138, 109, 255, .28), transparent 68%); }
+        .hero::after { width: 290px; height: 290px; left: -140px; bottom: -190px; background: radial-gradient(circle, rgba(52, 198, 232, .24), transparent 70%); }
+        .hero-content { width: min(900px, 100%); }
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--home-accent); text-transform: uppercase; letter-spacing: .16em; font-size: .7rem; font-weight: 850; }
+        .ui-icon { display: inline-block; width: 19px; height: 19px; flex: none; object-fit: contain; vertical-align: middle; }
+        .eyebrow .ui-icon { width: 15px; height: 15px; }
+        .hero h1 { width: 100%; box-sizing: border-box; margin: 18px 0 14px; padding: .12em .06em .18em; color: var(--home-text); font-size: clamp(2.5rem, 5.8vw, 4.5rem); line-height: 1.14; letter-spacing: -.025em; font-weight: 900; overflow: visible; text-wrap: balance; }
+        .hero h1 span { display: block; width: 100%; overflow: visible; background: linear-gradient(100deg, var(--home-accent), #aa76f7 48%, var(--home-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero .lead { margin: 16px auto 28px; color: var(--home-muted); font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.55; }
+        .search-shell { position: relative; width: min(620px, 100%); margin: 0 auto; z-index: 4; transition: transform .18s ease; }
+        .search-shell:active { transform: scale(1.025); }
+        .search-box { display: flex; align-items: center; gap: 12px; height: 60px; box-sizing: border-box; padding: 0 8px 0 19px; background: rgba(126,99,190,.12) !important; border: 1px solid rgba(190,168,244,.48); border-radius: 17px; box-shadow: inset 0 3px 6px rgba(61,43,111,.12), inset 0 -4px 5px rgba(76,55,126,.15), 0 7px 20px rgba(73,52,130,.16); backdrop-filter: blur(1.2px) url(#auroraLiquidGlassToolbar); -webkit-backdrop-filter: blur(1.2px) url(#auroraLiquidGlassToolbar); transition: border-color .2s, box-shadow .2s; }
+        .search-box:focus-within { border-color: var(--home-accent); box-shadow: 0 0 0 4px rgba(114, 88, 245, .13), 0 12px 36px rgba(28, 31, 63, .12); }
+        .search-box > i { color: var(--home-muted); font-size: 1.02rem; }
+        .search-box > .ui-icon { filter: brightness(0) saturate(100%) invert(44%) sepia(58%) saturate(1764%) hue-rotate(221deg) brightness(101%) contrast(96%); }
+        #browseGames > .ui-icon { filter: brightness(0) invert(1); }
+        body .search-box #gameSearch { width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; outline: 0 !important; color: var(--home-text); background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; font: inherit; font-size: .98rem; opacity: 1 !important; transform: none !important; user-select: text; }
+        body .search-box #gameSearch:focus, body .search-box #gameSearch:focus-visible { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+        .search-box input::placeholder { color: var(--home-muted); opacity: .8; }
+        .search-results { display: none; position: absolute; z-index: 20; isolation: isolate; top: calc(100% + 9px); left: 0; right: 0; height: min(240px, 33vh); max-height: min(240px, 33vh); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 8px; background: rgba(255,255,255,.46); border: 1px solid rgba(255,255,255,.7); border-radius: 15px; box-shadow: inset 0 1px 1px rgba(255,255,255,.82), inset 0 -3px 6px rgba(76,55,126,.12), 0 18px 42px rgba(14,18,34,.2); backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%); text-align: left; }
+        .search-results.open { display: block; }
+        .search-result { width: 100%; min-height: 38px; display: flex; align-items: center; gap: 8px; padding: 4px 7px; color: var(--home-text); border: 0; border-radius: 10px; background: rgba(255,255,255,.16); font: inherit; font-size: .84rem; text-align: left; cursor: pointer; }
+        .search-result + .search-result { margin-top: 6px; }
+        .search-result:hover, .search-result:focus-visible { outline: 0; background: rgba(114, 88, 245, .1); }
+        .result-icon { width: 28px; height: 28px; flex: none; overflow: hidden; display: grid; place-items: center; border-radius: 7px; background: linear-gradient(135deg, rgba(114, 88, 245, .22), rgba(41, 183, 220, .16)); }
+        .result-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .result-name { font-weight: 750; font-size: .82rem; }
+        .result-category { display: block; margin-top: 1px; color: var(--home-muted); font-size: .67rem; text-transform: capitalize; }
+        .no-search-results { padding: 17px 12px; color: var(--home-muted); font-size: .9rem; }
+        .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 17px; }
+        .primary-action, .quiet-action { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 21px; border-radius: 14px; font: inherit; font-size: .91rem; font-weight: 800; letter-spacing: .015em; text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+        .primary-action { color: white; border: 0; background: linear-gradient(110deg, #7258f5, #8668f5 55%, #4caee7); box-shadow: 0 10px 24px rgba(114, 88, 245, .26); }
+        .quiet-action { color: var(--home-text); border: 1px solid var(--home-border); background: var(--home-card); }
+        .primary-action:hover, .quiet-action:hover { transform: translateY(-2px); }
+        .primary-action:hover { box-shadow: 0 14px 30px rgba(114, 88, 245, .34); }
+        .content-section { margin-top: 45px; scroll-margin-top: 25px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+        .section-kicker { display: block; margin-bottom: 6px; color: var(--home-accent); font-size: .67rem; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+        .section-heading h2 { margin: 0; color: var(--home-text); font-size: clamp(1.45rem, 3vw, 1.9rem); letter-spacing: -.01em; }
+        .section-link { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 9px 11px; color: var(--home-muted); border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: .83rem; font-weight: 750; letter-spacing: .015em; cursor: pointer; }
+        .section-link[hidden] { display: none !important; }
+        .section-link:hover { color: var(--home-accent); background: rgba(114, 88, 245, .08); }
+        .featured-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 15px; }
+        .featured-card { min-width: 0; position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.32 / 1; min-height: 0; display: flex; flex-direction: column; justify-content: end; padding: 0; color: white; border: 1px solid rgba(255, 255, 255, .34); border-radius: 28px; background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.025) 38%), #22243a; text-align: left; box-shadow: 0 16px 34px rgba(25, 23, 55, .19), inset 0 1px 0 rgba(255,255,255,.58), inset 0 -2px 0 rgba(22,16,55,.22); cursor: pointer; transition: transform .22s, box-shadow .22s; }
+        .featured-card:hover { transform: translateY(-5px) perspective(900px) rotateX(1.2deg); box-shadow: 0 23px 42px rgba(25, 23, 55, .25), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(22,16,55,.22); }
+        .featured-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 10, 22, .03) 10%, rgba(8, 10, 22, .18) 43%, rgba(8, 10, 22, .94) 100%); z-index: 1; }
+        .featured-card::after { content: ""; position: absolute; z-index: 2; inset: 1px; border: 1px solid rgba(255,255,255,.18); border-radius: inherit; background: linear-gradient(145deg, rgba(255,255,255,.26), transparent 22% 71%, rgba(255,255,255,.08)); box-shadow: inset 0 1px 1px rgba(255,255,255,.52), inset 0 -1px 1px rgba(255,255,255,.12); pointer-events: none; }
+        .feature-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .94; transition: transform .45s, opacity .3s; }
+        .featured-card:hover .feature-image { transform: scale(1.06); opacity: .92; }
+        .feature-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .8); font-size: 3rem; background: radial-gradient(circle at 65% 30%, rgba(255,255,255,.2), transparent 28%), linear-gradient(135deg, var(--tile-color), #181b36); }
+        .feature-info { position: absolute; z-index: 3; left: 50%; bottom: 0; width: calc(100% - 52px); margin: 0; padding: 17px 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center !important; transform: translateX(-50%); }
+        .feature-title { display: block; width: 100%; color: white; font-size: 1.08rem; font-weight: 850; line-height: 1.17; letter-spacing: .015em; text-align: center !important; white-space: normal; overflow-wrap: anywhere; }
+        .save-game { position: absolute; z-index: 5; top: 14px; right: 14px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; overflow: visible; line-height: 0; color: #7653e8; border: 1px solid rgba(126,87,226,.26); border-radius: 14px; background: rgba(247,242,255,.84); box-shadow: 0 4px 14px rgba(58,37,119,.2), inset 0 1px 0 rgba(255,255,255,.9); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); cursor: pointer; transition: transform .2s cubic-bezier(.2,.75,.25,1), color .16s ease, background .16s ease, box-shadow .16s ease; }
+        .save-game img { display: block; width: 22px; height: 21px; max-width: 100%; max-height: 100%; object-fit: contain; filter: brightness(0) saturate(100%) invert(48%); transition: filter .16s ease; }
+        .save-game:hover { transform: scale(1.12) !important; color: #6238df; background: #fff; box-shadow: 0 7px 18px rgba(58,37,119,.28), inset 0 1px 0 #fff !important; }
+        .save-game:active { transform: scale(1.08) !important; }
+        .save-game.is-saved { color: #e56ba7; border-color: rgba(229,107,167,.58); background: rgba(255,250,253,.92); box-shadow: 0 5px 16px rgba(101,68,207,.2), inset 0 1px 0 rgba(255,255,255,.92); }
+        .save-game.is-saved img { filter: brightness(0) saturate(100%) invert(59%) sepia(39%) saturate(1188%) hue-rotate(289deg) brightness(97%) contrast(91%); }
+        .recent-play { width: 17px; height: 17px; }
+        .category-image { width: 22px; height: 22px; object-fit: contain; }
+        .favorite-remove img { width: 15px; height: 14px; object-fit: contain; filter: brightness(0) saturate(100%) invert(59%) sepia(39%) saturate(1188%) hue-rotate(289deg) brightness(97%) contrast(91%); }
+        .featured-card:has(.save-game:hover), .featured-card:has(.save-game:active), .featured-card.favorite-pressed { transform: none !important; box-shadow: 0 16px 34px rgba(25,23,55,.19), inset 0 1px 0 rgba(255,255,255,.58), inset 0 -2px 0 rgba(22,16,55,.22) !important; }
+        .featured-card:has(.save-game:hover) .feature-image, .featured-card:has(.save-game:active) .feature-image, .featured-card.favorite-pressed .feature-image { transform: none; }
+        .categories-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; }
+        .category-card { min-height: 113px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px; color: var(--home-text); border: 1px solid var(--home-border); border-radius: 17px; background: var(--home-surface); text-align: left; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+        body .category-card { border-radius: 28px !important; corner-shape: squircle; }
+        .category-card:hover { transform: translateY(-4px); border-color: rgba(114, 88, 245, .33); box-shadow: var(--home-shadow); }
+        .category-card::after { content: ""; position: absolute; width: 100px; height: 100px; right: -39px; bottom: -53px; border-radius: 50%; background: var(--cat-color); opacity: .13; filter: blur(2px); }
+        .category-symbol { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 11px; color: var(--cat-color); border-radius: 13px; background: rgba(118,83,232,.12); background: color-mix(in srgb, var(--cat-color) 13%, transparent); font-size: 1rem; }
+        .category-name { display: block; font-size: .9rem; font-weight: 850; letter-spacing: .018em; }
+        .category-count { display: block; margin-top: 4px; color: var(--home-muted); font-size: .71rem; }
+        .category-arrow { align-self: end; color: var(--home-muted); font-size: .83rem; }
+        .recent-grid, .favorites-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+        .recent-card { min-width: 0; position: relative; display: flex; align-items: center; gap: 12px; padding: 13px; color: var(--home-text); border: 1px solid var(--home-border); border-radius: 15px; background: var(--home-surface); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s; }
+        .recent-card:hover { transform: translateY(-3px); border-color: rgba(114, 88, 245, .34); }
+        .recent-thumb { width: 52px; height: 52px; flex: none; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, rgba(114, 88, 245, .2), rgba(41, 183, 220, .15)); }
+        .recent-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .recent-info { min-width: 0; padding-right: 26px; }
+        .recent-title { display: block; overflow: hidden; font-size: .84rem; font-weight: 800; letter-spacing: .015em; text-overflow: ellipsis; white-space: nowrap; }
+        .recent-play { position: absolute; right: 13px; color: var(--home-accent); font-size: .8rem; }
+        .favorite-card { min-width: 0; position: relative; display: flex; align-items: center; gap: 12px; padding: 13px; color: var(--home-text); border: 1px solid var(--home-border); border-radius: 15px; background: var(--home-surface); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s; }
+        .favorite-card:hover { transform: translateY(-3px); border-color: rgba(114, 88, 245, .34); }
+        .favorite-remove { width: 30px; height: 30px; flex: none; display: grid; place-items: center; margin-left: auto; color: #e45f9a; border: 0; border-radius: 50%; background: rgba(231, 125, 167, .12); cursor: pointer; }
+        .home-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 54px; padding-top: 20px; color: var(--home-muted); border-top: 1px solid var(--home-border); font-size: .74rem; }
+        .toast { position: fixed; z-index: 20; left: 50%; bottom: 23px; max-width: calc(100% - 36px); padding: 12px 17px; color: white; border: 1px solid rgba(255,255,255,.12); border-radius: 13px; background: #191d31; box-shadow: 0 12px 32px rgba(0,0,0,.25); font-size: .84rem; font-weight: 700; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s; }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .no-animations *, .no-animations *::before, .no-animations *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        :focus-visible { outline: 3px solid var(--home-accent-2); outline-offset: 3px; }
+        @media (max-width: 1050px) {
+            .featured-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .featured-card { aspect-ratio: 1.25 / 1; }
+            .categories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 650px) {
+            .page { padding: 20px 17px 42px; }
+            .hero { min-height: 365px; padding: 48px 18px 42px; border-radius: 23px; }
+            .hero h1 { font-size: clamp(2.7rem, 13vw, 4.1rem); line-height: 1.1; padding-bottom: .18em; }
+            .hero .lead { max-width: 360px; font-size: .98rem; }
+            .search-box { height: 55px; padding-left: 15px; }
+            .search-hint { display: none; }
+            .quick-icon { width: 36px; height: 36px; border-radius: 11px; }
+            .quick-copy strong { font-size: .8rem; }
+            .quick-copy small { font-size: .66rem; }
+            .content-section { margin-top: 37px; }
+            .section-heading { align-items: center; }
+            .section-link { padding: 8px 3px 8px 8px; font-size: .76rem; }
+            .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .featured-card { aspect-ratio: 1.15 / 1; border-radius: 23px; }
+            .feature-info { width: calc(100% - 30px); padding: 13px 0 16px; }
+            .feature-title { font-size: .93rem; }
+            .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            body .category-card { min-height: 100px; padding: 13px; border-radius: 22px !important; }
+            .category-symbol { width: 36px; height: 36px; margin-bottom: 8px; }
+            .recent-grid, .favorites-grid { grid-template-columns: 1fr; gap: 9px; }
+            .home-footer { flex-direction: column; margin-top: 40px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="hero" data-entry="hero" aria-labelledby="hero-title">
+            <div class="hero-content">
+                <h1 id="hero-title">Welcome to the <span>Aurora Engine</span></h1>
+                <p class="lead">A beautiful, ad-free experience with a user-friendly UI so you can enjoy your games anytime, anywhere.</p>
+                <div class="search-shell">
+                    <label class="search-box" for="gameSearch">
+                        <span class="search-glyph" aria-hidden="true"></span>
+                        <input id="gameSearch" type="search" placeholder="Search games and tools..." autocomplete="off" aria-controls="searchResults" aria-expanded="false">
+                    </label>
+                    <div class="search-results" id="searchResults" role="listbox" aria-label="Game search results"></div>
+                </div>
+                <div class="hero-actions">
+                    <button class="primary-action" id="browseGames"><img class="ui-icon" src="./assets/icons/activities.png" alt="" aria-hidden="true"> Browse Games</button>
+                    <button class="quiet-action" id="heroRandom"><img class="ui-icon" src="./assets/icons/surpriseme.png" alt="" aria-hidden="true"> Surprise me</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="recentSection" data-entry="quaternary" aria-labelledby="recentTitle" hidden>
+            <div class="section-heading">
+                <div><span class="section-kicker">Your recent adventures</span><h2 id="recentTitle">Recently played</h2></div>
+                <button class="section-link" id="showAllRecents" aria-controls="recentGrid" aria-expanded="false" hidden>Show All</button>
+            </div>
+            <div class="recent-grid" id="recentGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="content-section" id="favoritesSection" data-entry="quaternary" aria-labelledby="favoritesTitle" hidden>
+            <div class="section-heading">
+                <div><span class="section-kicker">Saved for later</span><h2 id="favoritesTitle">Favorites</h2></div>
+                <button class="section-link" id="showAllFavorites" aria-controls="favoritesGrid" aria-expanded="false" hidden>Show All</button>
+            </div>
+            <div class="favorites-grid" id="favoritesGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="content-section" id="categorySection" data-entry="tertiary" aria-labelledby="categoryTitle">
+            <div class="section-heading">
+                <div><span class="section-kicker">Choose a mood, get a match</span><h2 id="categoryTitle">Explore categories</h2></div>
+                <span class="section-link" aria-hidden="true"><img class="ui-icon" src="./assets/icons/pickrandom.png" alt="" aria-hidden="true"> Tap a category to shuffle</span>
+            </div>
+            <div class="categories-grid" id="categoriesGrid"></div>
+        </section>
+
+        <section class="content-section" data-entry="primary" aria-labelledby="featuredTitle">
+            <div class="section-heading">
+                <div><span class="section-kicker">Handpicked for your next session</span><h2 id="featuredTitle">Featured games</h2></div>
+                <button class="section-link" data-open-page="activity-library">View all</button>
+            </div>
+            <div class="featured-grid" id="featuredGrid" aria-label="Featured games from different categories"></div>
+        </section>
+
+        <footer class="home-footer"><span>Aurora Engine <span aria-hidden="true">·</span> A universe of games in one place</span><span id="catalogCount"></span></footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./activities/files.js?login.live.com"></script>
+    <script src="./assets/game-thumbnails/manifest.js"></script>
+    <script src="./assets/game-images.js"></script>
+    <script src="./tools.js?login.live.com"></script>
+    <script>
+    (() => {
+        'use strict';
+
+        const FAVORITES_KEY = 'aurora-favorite-games';
+        const RECENTS_KEY = 'aurora-recent-games';
+        const categoryMeta = [
+            { id: 'action', icon: 'action.png', color: '#ff775f' },
+            { id: 'racing', icon: 'racing.png', color: '#32bdd9' },
+            { id: 'puzzle', icon: 'puzzle.png', color: '#a478f5' },
+            { id: 'adventure', icon: 'categories.png', color: '#45c89a' },
+            { id: 'sports', icon: 'sports.png', color: '#f0a640' }
+        ];
+        const catalog = typeof games !== 'undefined' && Array.isArray(games) ? games.filter(game => game && game.name && game.url && game.category) : [];
+        const toolCatalog = typeof tools !== 'undefined' && Array.isArray(tools) ? tools.filter(tool => tool && tool.name && tool.url && tool.category) : [];
+        const byName = new Map(catalog.map(game => [game.name.toLowerCase(), game]));
+        const gameSearch = document.getElementById('gameSearch');
+        const searchResults = document.getElementById('searchResults');
+        const featuredGrid = document.getElementById('featuredGrid');
+        const categoriesGrid = document.getElementById('categoriesGrid');
+        const recentGrid = document.getElementById('recentGrid');
+        const favoritesGrid = document.getElementById('favoritesGrid');
+        const toast = document.getElementById('toast');
+        let showAllRecents = false;
+        let showAllFavorites = false;
+        let toastTimer;
+
+        function readList(key) {
+            try {
+                const value = JSON.parse(localStorage.getItem(key) || '[]');
+                return Array.isArray(value) ? value : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function storeList(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
+        }
+
+        function findGame(value) {
+            if (!value) return null;
+            const name = typeof value === 'string' ? value : value.name;
+            return byName.get(String(name || '').toLowerCase()) || null;
+        }
+
+        function getSavedGames(key) {
+            return readList(key).map(findGame).filter(Boolean);
+        }
+
+        function randomFrom(list) {
+            return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+        }
+
+        function gamesIn(category) {
+            return catalog.filter(game => game.category.toLowerCase() === category.toLowerCase());
+        }
+
+        function parentUrl(game) {
+            return './engine-files/' + game.url.replace(/^\.\//, '') + '?login.live.com';
+        }
+
+        function openGame(game) {
+            if (!game) return;
+            const detail = { name: game.name, category: game.category, url: parentUrl(game) };
+            try { window.parent.postMessage({ type: 'openItem', ...detail }, '*'); }
+            catch (error) { window.parent.location.href = '../index.html?view=game&url=' + encodeURIComponent(detail.url); }
+        }
+
+        function openTool(tool) {
+            if (!tool) return;
+            const detail = { name: tool.name, category: tool.category, url: './engine-files/' + tool.url.replace(/^\.\//, '') };
+            try { window.parent.postMessage({ type: 'openItem', ...detail }, '*'); }
+            catch (error) { window.parent.location.href = '../index.html?view=game&url=' + encodeURIComponent(detail.url); }
+        }
+
+        function toolIconUrl(tool) {
+            return tool.icon ? './' + tool.icon.replace(/^\.\//, '') : './' + tool.url.replace(/\/$/, '') + '/favicon.png';
+        }
+
+        function openPage(page) {
+            window.parent.postMessage({ type: 'openPage', page }, '*');
+        }
+
+        function announce(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+        }
+
+        function iconUrl(game) {
+            return game.url + 'favicon.png?login.live.com';
+        }
+
+        function saveGame(game, button) {
+            const favorites = getSavedGames(FAVORITES_KEY);
+            const alreadySaved = favorites.some(item => item.name === game.name);
+            const next = alreadySaved ? favorites.filter(item => item.name !== game.name) : [game, ...favorites];
+            storeList(FAVORITES_KEY, next.map(item => item.name));
+            renderFavorites();
+            if (button) {
+                button.classList.toggle('is-saved', !alreadySaved);
+                button.setAttribute('aria-label', (alreadySaved ? 'Add ' : 'Remove ') + game.name + (alreadySaved ? ' from favorites' : ' from favorites'));
+                button.title = alreadySaved ? 'Add to favorites' : 'Remove from favorites';
+            }
+            announce(alreadySaved ? 'Removed from favorites' : 'Added to favorites');
+        }
+
+        function renderFavorites() {
+            const allFavorites = getSavedGames(FAVORITES_KEY);
+            if (allFavorites.length <= 4) showAllFavorites = false;
+            const favorites = showAllFavorites ? allFavorites : allFavorites.slice(0, 4);
+            favoritesGrid.replaceChildren();
+            document.getElementById('favoritesSection').hidden = !allFavorites.length;
+            const showAllButton = document.getElementById('showAllFavorites');
+            showAllButton.hidden = allFavorites.length <= 4;
+            showAllButton.textContent = showAllFavorites ? 'Show Less' : 'Show All';
+            showAllButton.setAttribute('aria-expanded', String(showAllFavorites));
+            favorites.forEach(game => {
+                const card = document.createElement('button');
+                card.className = 'favorite-card';
+                card.type = 'button';
+                card.setAttribute('aria-label', 'Play favorite ' + game.name);
+                const thumb = document.createElement('span');
+                thumb.className = 'recent-thumb';
+                const image = document.createElement('img');
+                auroraSetGameImage(image, game.url, iconUrl(game), '64px');
+                image.alt = '';
+                image.onerror = () => image.remove();
+                thumb.append(image);
+                const info = document.createElement('span');
+                info.className = 'recent-info';
+                info.innerHTML = '<span class="recent-title"></span>';
+                info.querySelector('.recent-title').textContent = game.name;
+                const remove = document.createElement('span');
+                remove.className = 'favorite-remove';
+                remove.setAttribute('role', 'button');
+                remove.setAttribute('aria-label', 'Remove ' + game.name + ' from favorites');
+                const heart = document.createElement('span');
+                heart.className = 'favorite-glyph';
+                heart.setAttribute('aria-hidden', 'true');
+                remove.append(heart);
+                remove.addEventListener('click', event => { event.stopPropagation(); saveGame(game); });
+                card.append(thumb, info, remove);
+                card.addEventListener('click', () => openGame(game));
+                favoritesGrid.append(card);
+            });
+        }
+
+        function makeSaveButton(game) {
+            const button = document.createElement('button');
+            const saved = getSavedGames(FAVORITES_KEY).some(item => item.name === game.name);
+            button.className = 'save-game' + (saved ? ' is-saved' : '');
+            button.type = 'button';
+            button.title = saved ? 'Remove from favorites' : 'Add to favorites';
+            button.setAttribute('aria-label', (saved ? 'Remove ' : 'Add ') + game.name + ' from favorites');
+            button.innerHTML = '<span class="favorite-glyph" aria-hidden="true"></span>';
+            button.addEventListener('click', event => {
+                event.stopPropagation();
+                saveGame(game, button);
+                button.innerHTML = '<span class="favorite-glyph" aria-hidden="true"></span>';
+            });
+            button.addEventListener('pointerdown', () => button.closest('.featured-card')?.classList.add('favorite-pressed'));
+            ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(type => button.addEventListener(type, () => button.closest('.featured-card')?.classList.remove('favorite-pressed')));
+            return button;
+        }
+
+        function renderFeatured() {
+            featuredGrid.replaceChildren();
+            categoryMeta.forEach((meta, index) => {
+                const pool = gamesIn(meta.id);
+                const pick = randomFrom(pool);
+                if (!pick) return;
+                const card = document.createElement('article');
+                card.className = 'featured-card';
+                card.style.setProperty('--tile-color', meta.color);
+                card.tabIndex = 0;
+                card.setAttribute('role', 'button');
+                card.setAttribute('aria-label', 'Play ' + pick.name + ', ' + meta.id + ' category');
+                const fallback = document.createElement('div');
+                fallback.className = 'feature-fallback';
+                fallback.style.setProperty('--tile-color', meta.color);
+                fallback.innerHTML = '<img class="category-image" src="./assets/icons/' + meta.icon + '" alt="" aria-hidden="true">';
+                card.appendChild(fallback);
+                const image = document.createElement('img');
+                image.className = 'feature-image';
+                auroraSetGameImage(image, pick.url, iconUrl(pick), '(max-width: 620px) 85vw, 300px');
+                image.alt = '';
+                image.onerror = () => { image.remove(); };
+                card.appendChild(image);
+                const info = document.createElement('div');
+                info.className = 'feature-info';
+                info.innerHTML = '';
+                const name = document.createElement('span');
+                name.className = 'feature-title';
+                name.textContent = pick.name;
+                info.append(name);
+                card.append(info);
+                card.append(makeSaveButton(pick));
+                card.addEventListener('click', () => openGame(pick));
+                card.addEventListener('keydown', event => {
+                    if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+                        event.preventDefault();
+                        openGame(pick);
+                    }
+                });
+                featuredGrid.append(card);
+            });
+        }
+
+        function renderCategories() {
+            categoriesGrid.replaceChildren();
+            categoryMeta.forEach(meta => {
+                const pool = gamesIn(meta.id);
+                const button = document.createElement('button');
+                button.className = 'category-card';
+                button.style.setProperty('--cat-color', meta.color);
+                button.setAttribute('aria-label', 'Play a random game from ' + meta.id + ', ' + pool.length + ' games');
+                button.innerHTML = '<span><span class="category-symbol"><img class="category-image" src="./assets/icons/' + meta.icon + '" alt="" aria-hidden="true"></span><span class="category-name">' + meta.id[0].toUpperCase() + meta.id.slice(1) + '</span><span class="category-count">' + pool.length + ' games</span></span>';
+                button.addEventListener('click', () => openGame(randomFrom(pool)));
+                categoriesGrid.append(button);
+            });
+        }
+
+        function makeRecentCard(game, index) {
+            const card = document.createElement('button');
+            card.className = 'recent-card';
+            card.type = 'button';
+            card.setAttribute('aria-label', 'Play ' + game.name + ', played ' + (index === 0 ? 'most recently' : index + ' games ago'));
+            const thumb = document.createElement('span');
+            thumb.className = 'recent-thumb';
+            const image = document.createElement('img');
+            auroraSetGameImage(image, game.url, iconUrl(game), '64px');
+            image.alt = '';
+            image.onerror = () => image.remove();
+            thumb.append(image);
+            const info = document.createElement('span');
+            info.className = 'recent-info';
+            info.innerHTML = '<span class="recent-title"></span>';
+            info.querySelector('.recent-title').textContent = game.name;
+            card.append(thumb, info);
+            card.addEventListener('click', () => openGame(game));
+            return card;
+        }
+
+        function renderRecents() {
+            const allRecent = getSavedGames(RECENTS_KEY);
+            if (allRecent.length <= 4) showAllRecents = false;
+            const recent = showAllRecents ? allRecent : allRecent.slice(0, 4);
+            recentGrid.replaceChildren();
+            document.getElementById('recentSection').hidden = !allRecent.length;
+            const showAllButton = document.getElementById('showAllRecents');
+            showAllButton.hidden = allRecent.length <= 4;
+            showAllButton.textContent = showAllRecents ? 'Show Less' : 'Show All';
+            showAllButton.setAttribute('aria-expanded', String(showAllRecents));
+            recent.forEach((game, index) => recentGrid.append(makeRecentCard(game, index)));
+        }
+
+        function renderSearch() {
+            const query = gameSearch.value.trim().toLowerCase();
+            searchResults.replaceChildren();
+            if (!query) {
+                searchResults.classList.remove('open');
+                gameSearch.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            const matches = [];
+            for (const item of catalog) {
+                if (item.name.toLowerCase().includes(query)) matches.push({ item, kind: 'game' });
+                if (matches.length === 10) break;
+            }
+            if (matches.length < 10) {
+                for (const item of toolCatalog) {
+                    if (item.name.toLowerCase().includes(query)) matches.push({ item, kind: 'tool' });
+                    if (matches.length === 10) break;
+                }
+            }
+            if (!matches.length) {
+                const empty = document.createElement('div');
+                empty.className = 'no-search-results';
+                empty.textContent = 'No games or tools found. Try a different name.';
+                searchResults.append(empty);
+            } else {
+                matches.forEach(({ item, kind }) => {
+                    const result = document.createElement('button');
+                    result.className = 'search-result';
+                    result.type = 'button';
+                    result.setAttribute('role', 'option');
+                    const icon = document.createElement('span');
+                    icon.className = 'result-icon';
+                    const image = document.createElement('img');
+                    if (kind === 'game') auroraSetGameImage(image, item.url, iconUrl(item), '40px');
+                    else image.src = toolIconUrl(item);
+                    image.alt = '';
+                    image.onerror = () => image.remove();
+                    icon.append(image);
+                    const label = document.createElement('span');
+                    label.innerHTML = '<span class="result-name"></span><span class="result-category"></span>';
+                    label.querySelector('.result-name').textContent = item.name;
+                    label.querySelector('.result-category').textContent = kind === 'tool' ? `Tool · ${item.category}` : item.category;
+                    result.append(icon, label);
+                    result.addEventListener('click', () => kind === 'tool' ? openTool(item) : openGame(item));
+                    searchResults.append(result);
+                });
+            }
+            searchResults.classList.add('open');
+            gameSearch.setAttribute('aria-expanded', 'true');
+        }
+
+        function launchRandomCategory(category) {
+            const pool = gamesIn(category);
+            const pick = randomFrom(pool);
+            if (pick) openGame(pick);
+            else announce('No games are available in that category yet.');
+        }
+
+        document.getElementById('browseGames').addEventListener('click', () => openPage('activity-library'));
+        document.querySelector('[data-open-page="activity-library"]').addEventListener('click', () => openPage('activity-library'));
+        document.getElementById('heroRandom').addEventListener('click', () => openGame(randomFrom(catalog)));
+        document.getElementById('showAllRecents').addEventListener('click', () => {
+            showAllRecents = !showAllRecents;
+            renderRecents();
+        });
+        document.getElementById('showAllFavorites').addEventListener('click', () => {
+            showAllFavorites = !showAllFavorites;
+            renderFavorites();
+        });
+        gameSearch.addEventListener('input', renderSearch);
+        gameSearch.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                gameSearch.value = '';
+                renderSearch();
+                gameSearch.blur();
+            } else if (event.key === 'Enter') {
+                const firstResult = searchResults.querySelector('.search-result');
+                if (firstResult) firstResult.click();
+            }
+        });
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.search-shell')) {
+                searchResults.classList.remove('open');
+                gameSearch.setAttribute('aria-expanded', 'false');
+            }
+        });
+        window.addEventListener('message', event => {
+            if (event.data?.type === 'themeChange') document.body.className = event.data.theme || 'light';
+            if (event.data?.type === 'animationsChange') document.documentElement.classList.toggle('no-animations', !event.data.enabled);
+            if (event.data?.type === 'recentGamesChanged') renderRecents();
+            if (event.data?.type === 'favoriteGamesChanged') renderFavorites();
+        });
+        window.addEventListener('storage', event => {
+            if (event.key === FAVORITES_KEY) renderFavorites();
+            if (event.key === RECENTS_KEY) renderRecents();
+        });
+
+        document.body.className = (() => {
+            try {
+                const theme = localStorage.getItem('aurora-theme') || 'device';
+                return theme === 'device'
+                    ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                    : theme;
+            }
+            catch (error) { return 'light'; }
+        })();
+        renderFeatured();
+        renderCategories();
+        renderRecents();
+        renderFavorites();
+        document.getElementById('catalogCount').textContent = catalog.length.toLocaleString() + ' games in the library';
+    })();
+    </script>
+</body>
+</html>

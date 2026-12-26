@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <script src="./assets/liquid-glass/glass-mode.js"></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/browser-glass.css">
+    <script id="aurora-liquid-glass-runtime" src="./assets/liquid-glass/liquid-glass-filter.js" defer></script>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./assets/liquid-glass/glass-mode.css">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3efff">
+    <title>Aurora Engine | Settings</title>
+    <link rel="stylesheet" href="./all.css?login.live.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="./assets/liquid-glass/liquid-glass.css" id="aurora-liquid-glass">
+    <link rel="stylesheet" href="./assets/aurora-page-entry.css">
+    <script src="./assets/aurora-page-entry.js" defer></script>
+    <script src="./assets/liquid-glass/nav-scroll-bridge.js" defer></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/animations-glass-switch.css">
+    <script src="./assets/liquid-glass/animations-glass-switch.js" defer></script>
+    <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #f3efff;
+            --surface: rgba(255, 255, 255, .66);
+            --surface-strong: rgba(255, 255, 255, .76);
+            --text: #21182f;
+            --muted: #746987;
+            --accent: #7653e8;
+            --accent-deep: #5b3bc7;
+            --line: rgba(121, 91, 205, .18);
+            --field: rgba(255, 255, 255, .64);
+            --card-shadow: 0 14px 38px rgba(73, 49, 137, .1), inset 0 1px 0 rgba(255, 255, 255, .78);
+        }
+        body.dark {
+            color-scheme: dark;
+            --page-bg: #100b1b;
+            --surface: rgba(41, 29, 62, .62);
+            --surface-strong: rgba(43, 31, 65, .78);
+            --text: #f6f0ff;
+            --muted: #b7aaca;
+            --accent: #bd9bff;
+            --accent-deep: #a77aff;
+            --line: rgba(210, 185, 255, .17);
+            --field: rgba(18, 13, 30, .45);
+            --card-shadow: 0 16px 42px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .1);
+        }
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; margin: 0; }
+        body {
+            color: var(--text);
+            background: var(--page-bg);
+            background-image: radial-gradient(ellipse at 50% -18%, rgba(119, 81, 232, .2), transparent 48%),
+                radial-gradient(ellipse at 100% 55%, rgba(172, 125, 255, .1), transparent 36%);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            transition: color .25s ease, background-color .25s ease;
+        }
+        body.dark { background-image: radial-gradient(ellipse at 50% -18%, rgba(117, 75, 211, .23), transparent 48%), radial-gradient(ellipse at 100% 55%, rgba(112, 69, 176, .15), transparent 36%); }
+        button, input { font: inherit; }
+        .settings-page { width: min(1100px, 100%); margin: 0 auto; padding: 112px clamp(16px, 4.5vw, 54px) 64px; }
+        .settings-heading { position: relative; isolation: isolate; overflow: hidden; padding: clamp(25px, 5vw, 46px); margin-bottom: 22px; border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(132deg, rgba(130, 91, 240, .2), transparent 57%), var(--surface); box-shadow: var(--card-shadow); backdrop-filter: blur(26px) saturate(155%); -webkit-backdrop-filter: blur(26px) saturate(155%); }
+        .settings-heading::after { content: ""; position: absolute; z-index: -1; width: 230px; height: 230px; right: -100px; top: -125px; border-radius: 50%; background: radial-gradient(circle, rgba(165, 125, 255, .34), transparent 70%); }
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+        h1 { margin: 11px 0 8px; font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; letter-spacing: -.065em; }
+        .intro { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.6; font-size: 1rem; }
+        .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+        .settings-card { min-width: 0; padding: 21px; border: 1px solid var(--line); border-radius: 23px; background: linear-gradient(145deg, rgba(135, 96, 239, .13), rgba(171, 135, 248, .055) 46%, transparent 100%), var(--surface); box-shadow: var(--card-shadow); backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%); }
+        .settings-card .setting-row { padding: 14px 0; border-top: 1px solid var(--line); border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+        .card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .card-icon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; color: var(--accent); border: 1px solid rgba(132, 93, 231, .18); border-radius: 14px; background: rgba(126, 87, 226, .12); }
+        .card-heading h2 { margin: 0; font-size: 1.04rem; letter-spacing: -.025em; }
+        .card-heading p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+        .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+        .setting-copy { min-width: 0; }
+        .setting-copy strong { display: block; font-size: .9rem; font-weight: 760; }
+        .setting-copy small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.45; font-size: .76rem; }
+        .theme-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .theme-option { min-height: 37px; padding: 0 11px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); background: transparent; font-size: .78rem; font-weight: 720; cursor: pointer; transition: .18s ease; }
+        .theme-option:hover { color: var(--text); background: rgba(135, 96, 239, .09); }
+        .theme-option[aria-pressed="true"] { color: white; background: linear-gradient(115deg, #7653e8, #986ff1); box-shadow: 0 5px 13px rgba(108, 72, 207, .24); }
+        .animations-glass-control { margin-left: 0; }
+        .setting-row .animations-glass-control { flex: 0 0 83px; }
+        body.dark .animations-glass-control:has(input:checked) .switch-track { background-color: rgba(128, 83, 224, .88); }
+        body.dark .animations-glass-control:has(input:not(:checked)) .switch-track { background-color: rgba(148, 148, 159, .47); }
+        .animations-glass-control input:focus-visible + .switch-container .switch-track { outline: 3px solid rgba(169, 130, 255, .68); outline-offset: 5px; }
+        .field-block { padding: 14px 0; border-top: 1px solid var(--line); }
+        .settings-card[aria-labelledby="shortcut-title"] .shortcut-row { padding-bottom: 22px; margin-bottom: 0; }
+        .settings-card[aria-labelledby="shortcut-title"] .field-block { padding-top: 22px; }
+        .settings-card[aria-labelledby="appearance-title"] .setting-row { border-left: 0 !important; border-right: 0 !important; outline: 0 !important; }
+        section.settings-card[aria-labelledby="appearance-title"] .setting-row { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+        .field-label { display: block; margin-bottom: 8px; font-size: .84rem; font-weight: 760; }
+        .field-hint { margin: -3px 0 9px; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+        .field-control { display: block; }
+        .field-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .identity-card { grid-column: 1 / -1; }
+        .identity-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+        .identity-columns .field-block { min-width: 0; padding-top: 0; border-top: 0; }
+        .identity-columns .field-label { min-height: 20px; }
+        .identity-columns .field-hint { min-height: 20px; margin-top: -3px; }
+        .identity-columns .field-hint-spacer { visibility: hidden; }
+        .identity-columns .text-input { height: 43px; }
+        .text-input { width: 100%; min-width: 0; height: 43px; padding: 0 13px; color: var(--text); border: 1px solid var(--line); border-radius: 12px; background: var(--field); outline: 0; }
+        .text-input:focus { border-color: rgba(126, 87, 226, .62); box-shadow: 0 0 0 3px rgba(126, 87, 226, .13); }
+        .text-input::placeholder { color: var(--muted); opacity: .78; }
+        .action-button { min-height: 41px; flex: none; padding: 0 14px; color: var(--accent-deep); border: 1px solid rgba(126, 87, 226, .22); border-radius: 12px; background: rgba(135, 96, 239, .12); font-size: .8rem; font-weight: 780; cursor: pointer; transition: transform .18s ease, background .18s ease; }
+        .action-button:hover { transform: translateY(-1px); background: rgba(135, 96, 239, .2); }
+        .action-button.primary { color: #fff; border-color: transparent; background: linear-gradient(115deg, #7653e8, #986ff1); box-shadow: 0 6px 16px rgba(108, 72, 207, .22); }
+        .action-button.subtle { color: var(--muted); background: var(--field); }
+        .shortcut-display { display: inline-flex; align-items: center; gap: 6px; color: #fff !important; border-color: transparent !important; background: linear-gradient(115deg, #7653e8, #986ff1) !important; box-shadow: 0 6px 16px rgba(108, 72, 207, .22), inset 0 1px 0 rgba(255,255,255,.4) !important; font-size: .8rem; }
+        .shortcut-display:hover { background: linear-gradient(115deg, #6b48dc, #8d63e9) !important; }
+        kbd { min-width: 28px; padding: 5px 8px; text-align: center; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: inherit; font: inherit; font-weight: 780; }
+        .shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .upload-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .hidden-file { display: none; }
+        .reset-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 16px; padding: 19px 21px; border: 1px solid rgba(191, 106, 135, .18); border-radius: 21px; background: linear-gradient(130deg, rgba(229, 107, 155, .075), transparent 70%), var(--surface); box-shadow: var(--card-shadow); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); }
+        .reset-card h2 { margin: 0; font-size: .97rem; }
+        .reset-card p { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+        .danger-button { min-height: 42px; flex: none; padding: 0 15px; color: #a13c5b; border: 1px solid rgba(201, 86, 125, .25); border-radius: 12px; background: rgba(229, 107, 155, .12); font-size: .8rem; font-weight: 780; cursor: pointer; }
+        body.dark .danger-button { color: #ffb4cb; }
+        .version { margin: 14px 3px 0; color: var(--muted); font-size: .72rem; text-align: right; }
+        .toast { position: fixed; z-index: 20; left: 50%; bottom: 22px; max-width: calc(100vw - 32px); padding: 12px 17px; color: white; border: 1px solid rgba(255,255,255,.3); border-radius: 14px; background: linear-gradient(110deg, rgba(91, 59, 199, .95), rgba(132, 84, 229, .95)); box-shadow: 0 12px 30px rgba(49, 30, 104, .26); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: .22s ease; font-size: .83rem; font-weight: 700; }
+        .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+        @media (max-width: 760px) { .settings-grid { grid-template-columns: 1fr; } .identity-card { grid-column: auto; } .settings-page { padding-top: 112px; } }
+        @media (max-width: 600px) { .identity-columns { grid-template-columns: 1fr; gap: 15px; } .identity-columns .field-block + .field-block { padding-top: 15px; border-top: 1px solid var(--line); } }
+        @media (max-width: 520px) { .settings-card { padding: 17px; border-radius: 19px; } .setting-row.stack-mobile { align-items: flex-start; flex-direction: column; } .theme-picker { width: 100%; } .theme-option { padding: 0 5px; } .field-actions { justify-content: flex-start; } .field-actions .action-button { padding-inline: 10px; } .reset-card { align-items: flex-start; flex-direction: column; } .version { text-align: left; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+        .master-volume-control { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: .85rem; font-weight: 700; }
+        .master-volume-control input { width: clamp(85px, 13vw, 160px); accent-color: #9274f5; cursor: pointer; }
+        .master-volume-control output { min-width: 38px; text-align: right; }
+        .general-card { grid-column: 1 / -1; border-radius: 34px; corner-shape: squircle; }
+        .general-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--line); }
+        .general-card .general-row .setting-row { min-width: 0; padding-bottom: 0; border-top: 0; }
+        .general-card .general-row .setting-row + .setting-row { padding-left: 24px; border-left: 1px solid var(--line); }
+        @media (max-width: 760px) {
+            .general-row { grid-template-columns: 1fr; }
+            .general-card .general-row .setting-row + .setting-row { margin-top: 14px; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+        }
+        section.general-card .general-row { border: 0; }
+        section.general-card .general-row .setting-row { border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        section.settings-card[aria-labelledby="appearance-title"] { align-self: stretch; }
+        section.settings-card[aria-labelledby="appearance-title"] .card-heading + .setting-row { border-top: 0 !important; }
+        section.settings-card[aria-labelledby="appearance-title"] .setting-row:last-child { border-bottom: 0 !important; }
+    </style>
+</head>
+<body>
+    <main class="settings-page">
+        <header class="settings-heading" data-entry="hero">
+            <span class="eyebrow"><i class="fa-solid fa-sliders"></i> Your space, your way</span>
+            <h1>Settings</h1>
+            <p class="intro">Tune the look and feel of Aurora Engine, set your quick escape shortcut, and personalize your browser tab.</p>
+        </header>
+
+        <div class="settings-grid" data-entry="primary">
+            <section class="settings-card general-card" aria-labelledby="general-title">
+                <div class="card-heading"><span class="card-icon"><i class="fa-solid fa-gear"></i></span><div><h2 id="general-title">General</h2><p>Sound and navigation.</p></div></div>
+                <div class="general-row">
+                <div class="setting-row"><div class="setting-copy"><strong id="masterVolumeLabel">Master Volume</strong><small>Default volume for games and tools without an individual setting.</small></div>
+                    <div class="master-volume-control"><input id="masterVolume" type="range" min="0" max="100" step="1" value="100" aria-labelledby="masterVolumeLabel"><output id="masterVolumeValue" for="masterVolume">100%</output></div>
+                </div>
+                <div class="setting-row"><div class="setting-copy"><strong id="alwaysShowTopBarLabel">Always Show Top Bar</strong><small>Keep the navigation pill visible over games and tools, including fullscreen.</small></div><div id="alwaysShowTopBarSwitchMount" aria-label="Always Show Top Bar switch"></div></div>
+                </div>
+            </section>
+
+            <section class="settings-card" aria-labelledby="appearance-title">
+                <div class="card-heading"><span class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><h2 id="appearance-title">Appearance</h2><p>Choose how Aurora Engine feels.</p></div></div>
+                <div class="setting-row stack-mobile"><div class="setting-copy"><strong>Color theme</strong><small>Follow your device or pick a look.</small></div>
+                    <div class="theme-picker" role="group" aria-label="Color theme">
+                        <button class="theme-option" type="button" data-theme="light" aria-pressed="false">Light</button>
+                        <button class="theme-option" type="button" data-theme="dark" aria-pressed="false">Dark</button>
+                        <button class="theme-option" type="button" data-theme="device" aria-pressed="true">Device</button>
+                    </div>
+                </div>
+                <div class="setting-row"><div class="setting-copy"><strong id="animationsLabel">Animations</strong><small>Use motion in menus and page transitions.</small></div>
+                    <div class="animations-glass-control" id="switchDemoArea" data-switch-prefix="">
+                        <input type="checkbox" id="animationsToggle" role="switch" aria-labelledby="animationsLabel" checked>
+                        <div class="switch-container" aria-hidden="true">
+                            <div class="switch-track" id="switchTrack">
+                                <div class="switch-thumb" id="switchThumb">
+                                    <div class="switch-thumb-clone" id="switchThumbClone"><div class="switch-thumb-clone-inner" id="switchThumbCloneInner"></div></div>
+                                    <svg class="glass-filter-svg" id="switchFilterSvg" style="width:0;height:0;position:absolute">
+                                        <defs>
+                                            <filter id="switchGlassFilter" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+                                                <feGaussianBlur id="switchFilterBlur" in="SourceGraphic" stdDeviation="0.2" result="blurred_source" />
+                                                <feImage id="switchDisplacementImage" href="" x="0" y="0" width="146" height="92" result="displacement_map" preserveAspectRatio="none" />
+                                                <feDisplacementMap id="switchDisplacementMap" in="blurred_source" in2="displacement_map" scale="25" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+                                                <feColorMatrix id="switchSaturation" in="displaced" type="saturate" values="6" result="displaced_saturated" />
+                                                <feImage id="switchSpecularImage" href="" x="0" y="0" width="146" height="92" result="specular_layer" preserveAspectRatio="none" />
+                                                <feComposite in="displaced_saturated" in2="specular_layer" operator="in" result="specular_saturated" />
+                                                <feComponentTransfer in="specular_layer" result="specular_faded"><feFuncA id="switchSpecularAlpha" type="linear" slope="0.5" /></feComponentTransfer>
+                                                <feBlend in="specular_saturated" in2="displaced" mode="normal" result="withSaturation" />
+                                                <feBlend in="specular_faded" in2="withSaturation" mode="normal" />
+                                            </filter>
+                                        </defs>
+                                    </svg>
+                                    <div class="switch-thumb-inner" id="switchThumbInner"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-row"><div class="setting-copy"><strong id="liquidGlassLabel">Liquid Glass</strong><small>Use the frosted glass refraction and depth effects across Aurora Engine.</small></div><div id="liquidGlassSwitchMount" aria-label="Liquid Glass switch"></div></div>
+            </section>
+
+            <section class="settings-card" aria-labelledby="shortcut-title">
+                <div class="card-heading"><span class="card-icon"><i class="fa-solid fa-keyboard"></i></span><div><h2 id="shortcut-title">Quick escape</h2><p>Choose a shortcut and destination.</p></div></div>
+                <div class="shortcut-row"><div class="setting-copy"><strong>Keyboard shortcut</strong><small id="shortcutHelp">Click the shortcut keys to change them.</small></div><div style="display:flex;align-items:center;gap:8px"><button id="shortcutDisplay" class="action-button subtle shortcut-display" type="button" aria-label="Set keyboard shortcut"><kbd>Not set</kbd></button><button id="resetKeybind" class="action-button subtle" type="button">Reset</button></div></div>
+                <div class="field-block"><label class="field-label" for="escapeUrl">Escape destination</label><p class="field-hint">The page opened when you use your shortcut.</p><div class="field-control"><input class="text-input" id="escapeUrl" type="url" placeholder="https://classroom.google.com"></div><div class="field-actions"><button class="action-button primary" id="saveEscapeUrl" type="button">Save</button><button class="action-button subtle" id="resetEscapeUrl" type="button">Reset destination</button></div></div>
+            </section>
+
+            <section class="settings-card identity-card" aria-labelledby="identity-title">
+                <div class="card-heading"><span class="card-icon"><i class="fa-regular fa-window-maximize"></i></span><div><h2 id="identity-title">Tab identity</h2><p>Personalize the title and icon shown in your browser.</p></div></div>
+                <div class="identity-columns">
+                    <div class="field-block"><label class="field-label" for="tabTitle">Tab title</label><p class="field-hint field-hint-spacer" aria-hidden="true">Placeholder</p><div class="field-control"><input class="text-input" id="tabTitle" type="text" placeholder="Aurora Engine"></div><div class="field-actions"><button class="action-button primary" id="saveTitle" type="button">Save title</button><button class="action-button subtle" id="resetTitle" type="button">Reset title</button></div></div>
+                    <div class="field-block"><label class="field-label" for="faviconUrl">Tab icon</label><p class="field-hint">Use an image link or upload a PNG, JPG, or ICO file.</p><div class="field-control"><input class="text-input" id="faviconUrl" type="url" placeholder="https://example.com/icon.png"></div><div class="field-actions"><button class="action-button primary" id="saveFavicon" type="button">Save icon</button><button class="action-button upload-button" id="uploadFavicon" type="button"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload</button><button class="action-button subtle" id="resetFavicon" type="button">Reset icon</button><input class="hidden-file" id="faviconFile" type="file" accept=".png,.jpg,.jpeg,.ico,image/png,image/jpeg,image/x-icon,image/vnd.microsoft.icon"></div></div>
+                </div>
+            </section>
+        </div>
+
+        <section class="reset-card" data-entry="secondary" aria-label="Reset settings"><div><h2>Reset all settings</h2><p>Restore the default appearance, shortcut, and tab identity.</p></div><button class="danger-button" id="resetAll" type="button"><i class="fa-solid fa-arrow-rotate-left"></i> Reset everything</button></section>
+        <p class="version">Aurora Engine <span id="versionValue">7.0.0</span></p>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+        (() => {
+            const original = document.getElementById('switchDemoArea');
+            const clone = original.cloneNode(true);
+            clone.id = 'liquid-switchDemoArea';
+            clone.dataset.switchPrefix = 'liquid-';
+            clone.querySelectorAll('[id]').forEach((element) => { element.id = `liquid-${element.id}`; });
+            const toggle = clone.querySelector('#liquid-animationsToggle');
+            toggle.id = 'liquidGlassToggle';
+            toggle.checked = false;
+            toggle.setAttribute('aria-labelledby', 'liquidGlassLabel');
+            document.getElementById('liquidGlassSwitchMount').appendChild(clone);
+            const topBarClone = original.cloneNode(true);
+            topBarClone.id = 'topbar-switchDemoArea';
+            topBarClone.dataset.switchPrefix = 'topbar-';
+            topBarClone.querySelectorAll('[id]').forEach((element) => { element.id = `topbar-${element.id}`; });
+            const topBarToggle = topBarClone.querySelector('#topbar-animationsToggle');
+            topBarToggle.id = 'alwaysShowTopBarToggle';
+            topBarToggle.checked = true;
+            topBarToggle.setAttribute('aria-labelledby', 'alwaysShowTopBarLabel');
+            document.getElementById('alwaysShowTopBarSwitchMount').appendChild(topBarClone);
+        })();
+    </script>
+    <script>
+        (() => {
+            const byId = (id) => document.getElementById(id);
+            const syncGlassSwitch = (id) => window.syncLiquidGlassSwitches?.[id]?.();
+            const defaultEscapeUrl = 'https://classroom.google.com';
+            const body = document.body;
+            let toastTimer;
+            let keybind = null;
+            const notifyParent = (message) => window.parent.postMessage(message, '*');
+            const showToast = (message) => {
+                const toast = byId('toast');
+                toast.textContent = message;
+                toast.classList.add('visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('visible'), 2200);
+            };
+            const readJson = (key, fallback = null) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; } };
+            const keyLabel = (value) => {
+                const labels = { ' ': 'Space', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Delete: 'Del' };
+                return labels[value] || (value?.length === 1 ? value.toUpperCase() : value || 'Key');
+            };
+            const renderKeybind = () => {
+                const output = byId('shortcutDisplay');
+                if (!keybind) { output.innerHTML = '<kbd>Not set</kbd>'; byId('shortcutHelp').textContent = 'Click here, then press your shortcut.'; return; }
+                const parts = [];
+                if (keybind.ctrl) parts.push('Ctrl');
+                if (keybind.meta) parts.push('⌘');
+                if (keybind.alt) parts.push('Alt');
+                if (keybind.shift) parts.push('Shift');
+                parts.push(keyLabel(keybind.display || keybind.key));
+                output.innerHTML = parts.map((part) => `<kbd>${part.replace(/[&<>"']/g, '')}</kbd>`).join('');
+                byId('shortcutHelp').textContent = 'Click the shortcut keys to change them.';
+            };
+            const updateThemeButtons = (theme) => document.querySelectorAll('[data-theme]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.theme === theme)));
+            const setTheme = (theme) => {
+                const chosen = ['light', 'dark', 'device'].includes(theme) ? theme : 'device';
+                const effective = chosen === 'device' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : chosen;
+                body.classList.toggle('dark', effective === 'dark');
+                updateThemeButtons(chosen);
+                localStorage.setItem('aurora-theme', chosen);
+                notifyParent({ type: 'themeChange', theme: chosen, setting: chosen, effectiveTheme: effective });
+            };
+            const setMasterVolume = (value, shouldNotify = true) => {
+                const volume = Math.max(0, Math.min(100, Number(value) || 0));
+                byId('masterVolume').value = String(volume);
+                byId('masterVolumeValue').textContent = volume + '%';
+                byId('masterVolume').setAttribute('aria-valuetext', volume + ' percent');
+                if (shouldNotify) {
+                    localStorage.setItem('aurora-master-volume', JSON.stringify(volume));
+                    notifyParent({ type: 'masterVolumeChange', value: volume });
+                }
+            };
+            byId('masterVolume').addEventListener('input', event => setMasterVolume(event.target.value));
+            const setAnimations = (enabled, shouldNotify = true) => {
+                byId('animationsToggle').checked = enabled;
+                syncGlassSwitch('animationsToggle');
+                localStorage.setItem('aurora-animations', String(enabled));
+                if (shouldNotify) notifyParent({ type: 'animationsChange', enabled });
+            };
+            const setLiquidGlass = (enabled, shouldNotify = true) => {
+                byId('liquidGlassToggle').checked = enabled;
+                syncGlassSwitch('liquidGlassToggle');
+                localStorage.setItem('aurora-liquid-glass', String(enabled));
+                if (shouldNotify) notifyParent({ type: 'liquidGlassChange', enabled });
+            };
+            const setAlwaysShowTopBar = (enabled, shouldNotify = true) => {
+                byId('alwaysShowTopBarToggle').checked = enabled;
+                syncGlassSwitch('alwaysShowTopBarToggle');
+                localStorage.setItem('aurora-always-show-top-bar', String(enabled));
+                if (shouldNotify) notifyParent({ type: 'alwaysShowTopBarChange', enabled });
+            };
+
+            document.querySelectorAll('[data-theme]').forEach((button) => button.addEventListener('click', () => setTheme(button.dataset.theme)));
+            byId('animationsToggle').addEventListener('change', (event) => setAnimations(event.target.checked));
+            byId('liquidGlassToggle').addEventListener('change', (event) => setLiquidGlass(event.target.checked));
+            byId('alwaysShowTopBarToggle').addEventListener('change', (event) => setAlwaysShowTopBar(event.target.checked));
+            byId('shortcutDisplay').addEventListener('click', () => { byId('shortcutHelp').textContent = 'Press a key combination now. Escape cancels.'; });
+            byId('resetKeybind').addEventListener('click', () => { keybind = null; localStorage.removeItem('aurora-keybind'); notifyParent({ type: 'resetKeybind' }); renderKeybind(); showToast('Keyboard shortcut reset'); });
+            window.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !byId('shortcutHelp').textContent.includes('Press a key combination now')) return;
+                if (!byId('shortcutHelp').textContent.includes('Press a key combination now')) return;
+                event.preventDefault();
+                if (event.key === 'Escape') { renderKeybind(); return; }
+                if (['Control', 'Shift', 'Alt', 'Meta'].includes(event.key)) return;
+                const normalizedKey = /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase()
+                    : /^Digit[0-9]$/.test(event.code) ? event.code.slice(5)
+                    : event.key === ' ' ? 'space' : event.key.toLowerCase();
+                keybind = { display: event.key, key: normalizedKey, ctrl: event.ctrlKey, meta: event.metaKey, alt: event.altKey, shift: event.shiftKey };
+                localStorage.setItem('aurora-keybind', JSON.stringify(keybind));
+                notifyParent({ type: 'saveKeybind', keybind });
+                renderKeybind();
+                showToast('Keyboard shortcut saved');
+            }, true);
+
+            byId('saveEscapeUrl').addEventListener('click', () => {
+                let value = byId('escapeUrl').value.trim();
+                if (!value) { showToast('Enter a destination first'); return; }
+                try { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error(); value = url.href; }
+                catch (_) { showToast('Enter a valid web address'); return; }
+                localStorage.setItem('aurora-escape-url', value);
+                byId('escapeUrl').value = value;
+                notifyParent({ type: 'saveEscapeUrl', url: value });
+                showToast('Escape destination saved');
+            });
+            byId('resetEscapeUrl').addEventListener('click', () => { localStorage.removeItem('aurora-escape-url'); byId('escapeUrl').value = defaultEscapeUrl; notifyParent({ type: 'resetEscapeUrl' }); showToast('Escape destination reset'); });
+            byId('saveTitle').addEventListener('click', () => {
+                const title = byId('tabTitle').value.trim();
+                if (!title) { showToast('Enter a tab title first'); return; }
+                localStorage.setItem('aurora-tab-title', title);
+                notifyParent({ type: 'saveCloak', title });
+                showToast('Tab title saved');
+            });
+            byId('resetTitle').addEventListener('click', () => { localStorage.removeItem('aurora-tab-title'); byId('tabTitle').value = ''; notifyParent({ type: 'resetCloak' }); showToast('Tab title reset'); });
+            const saveFavicon = (href) => {
+                if (!href) { showToast('Choose an icon first'); return; }
+                const image = new Image();
+                const timeout = setTimeout(() => { image.onload = image.onerror = null; showToast('That icon could not be loaded'); }, 7000);
+                image.onload = () => { clearTimeout(timeout); localStorage.setItem('aurora-tab-favicon', href); notifyParent({ type: 'saveFavicon', href }); showToast('Tab icon saved'); };
+                image.onerror = () => { clearTimeout(timeout); showToast('That icon could not be loaded'); };
+                image.src = href;
+            };
+            byId('saveFavicon').addEventListener('click', () => saveFavicon(byId('faviconUrl').value.trim()));
+            byId('uploadFavicon').addEventListener('click', () => byId('faviconFile').click());
+            byId('faviconFile').addEventListener('change', (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                if (!/\.(png|jpe?g|ico)$/i.test(file.name)) { showToast('Choose a PNG, JPG, or ICO image'); return; }
+                const reader = new FileReader();
+                reader.onload = () => { byId('faviconUrl').value = ''; const href = String(reader.result || ''); localStorage.setItem('aurora-tab-favicon', href); notifyParent({ type: 'saveFavicon', href }); showToast('Tab icon uploaded'); };
+                reader.onerror = () => showToast('The icon could not be read');
+                reader.readAsDataURL(file);
+            });
+            byId('resetFavicon').addEventListener('click', () => { localStorage.removeItem('aurora-tab-favicon'); byId('faviconUrl').value = ''; notifyParent({ type: 'resetFavicon' }); showToast('Tab icon reset'); });
+            byId('resetAll').addEventListener('click', () => {
+                ['aurora-master-volume', 'aurora-item-volumes', 'aurora-theme', 'aurora-animations', 'aurora-liquid-glass', 'aurora-always-show-top-bar', 'aurora-keybind', 'aurora-escape-url', 'aurora-tab-title', 'aurora-tab-favicon'].forEach((key) => localStorage.removeItem(key));
+                keybind = null;
+                renderKeybind();
+                byId('escapeUrl').value = defaultEscapeUrl;
+                byId('tabTitle').value = '';
+                byId('faviconUrl').value = '';
+                setMasterVolume(100, false);
+                notifyParent({ type: 'volumeReset' });
+                setTheme('device');
+                setAnimations(true);
+                setLiquidGlass(true);
+                setAlwaysShowTopBar(true);
+                notifyParent({ type: 'resetKeybind' });
+                notifyParent({ type: 'resetEscapeUrl' });
+                notifyParent({ type: 'resetCloak' });
+                notifyParent({ type: 'resetFavicon' });
+                showToast('All settings restored');
+            });
+            window.addEventListener('message', (event) => {
+                if (event.data?.type === 'themeChange') { const setting = event.data.setting || event.data.theme || 'device'; body.classList.toggle('dark', (event.data.effectiveTheme || event.data.theme) === 'dark'); updateThemeButtons(setting); }
+                if (event.data?.type === 'animationsChange') { byId('animationsToggle').checked = Boolean(event.data.enabled); syncGlassSwitch('animationsToggle'); }
+                if (event.data?.type === 'liquidGlassChange') { byId('liquidGlassToggle').checked = Boolean(event.data.enabled); syncGlassSwitch('liquidGlassToggle'); }
+                if (event.data?.type === 'alwaysShowTopBarChange') { byId('alwaysShowTopBarToggle').checked = Boolean(event.data.enabled); syncGlassSwitch('alwaysShowTopBarToggle'); }
+                if (event.data?.type === 'versionUpdate' && event.data.version) byId('versionValue').textContent = event.data.version;
+            });
+
+            const themeSetting = localStorage.getItem('aurora-theme') || 'device';
+            const effectiveTheme = themeSetting === 'device' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : themeSetting;
+            body.classList.toggle('dark', effectiveTheme === 'dark');
+            updateThemeButtons(themeSetting);
+            setMasterVolume(readJson('aurora-master-volume', 100), false);
+            setAnimations(localStorage.getItem('aurora-animations') !== 'false', false);
+            setLiquidGlass(localStorage.getItem('aurora-liquid-glass') !== 'false', false);
+            setAlwaysShowTopBar(localStorage.getItem('aurora-always-show-top-bar') !== 'false', false);
+            keybind = readJson('aurora-keybind');
+            renderKeybind();
+            byId('escapeUrl').value = localStorage.getItem('aurora-escape-url') || defaultEscapeUrl;
+            byId('tabTitle').value = localStorage.getItem('aurora-tab-title') || '';
+            notifyParent({ type: 'pageLoaded' });
+        })();
+    </script>
+</body>
+</html>

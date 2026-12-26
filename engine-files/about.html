@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="./assets/liquid-glass/glass-mode.js"></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/browser-glass.css">
+    <script id="aurora-liquid-glass-runtime" src="./assets/liquid-glass/liquid-glass-filter.js" defer></script>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./assets/liquid-glass/glass-mode.css">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Engine | About</title>
+    <link rel="stylesheet" href="./all.css?login.live.com">
+    <link rel="stylesheet" href="./assets/liquid-glass/liquid-glass.css" id="aurora-liquid-glass">
+    <link rel="stylesheet" href="./assets/aurora-page-entry.css">
+    <script src="./assets/aurora-page-entry.js" defer></script>
+    <!-- BLOCKING SCRIPT: Check animations setting before render to prevent flash -->
+    <script>
+        try {
+            if (localStorage.getItem('aurora-animations') === 'false') {
+                document.documentElement.classList.add('no-animations');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    </script>
+    <style>
+        /* Disable all transitions/animations globally if checked */
+        html.no-animations *,
+        html.no-animations *::before,
+        html.no-animations *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        .about-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            transition: background .25s, color .25s, box-shadow .25s, transform .15s;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .lead {
+            color: var(--subtext);
+            font-size: 1.12rem;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .about-main h2.accent {
+            color: var(--accent);
+            margin: 6px 0 10px 0;
+        }
+
+        .about-main h3 {
+            margin: 18px 0 10px 0;
+        }
+
+        .about-features {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 0 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .about-features li {
+            background: linear-gradient(90deg, rgba(74, 144, 226, 0.08), transparent 40%);
+            background-color: rgba(0, 0, 0, 0.02);
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: var(--text);
+            font-weight: 600;
+            line-height: 1.45;
+            transition: background .25s, color .25s;
+        }
+
+        body.dark .about-features li {
+            background: linear-gradient(90deg, rgba(94, 168, 255, 0.04), transparent 40%);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .about-side {
+            background: rgba(0, 0, 0, 0.02);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--subtext);
+            line-height: 1.5;
+        }
+
+        .about-side h3 {
+            color: var(--text);
+            margin-top: 0;
+        }
+
+        hr.about-sep {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.02));
+            margin: 26px 0;
+        }
+
+        .about-card p {
+            margin-bottom: 14px;
+            line-height: 1.7;
+        }
+
+        .about-section {
+            margin-top: 18px;
+        }
+
+        .faq details {
+            margin: 12px 0;
+        }
+
+        .faq summary {
+            cursor: pointer;
+            font-weight: 700;
+            padding: 8px 6px;
+        }
+
+        @media (max-width: 860px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-side {
+                order: 2;
+            }
+        }
+
+        .about-page { width: min(1240px, 100%); margin: 0 auto; padding: 112px clamp(18px, 5vw, 72px) 70px; }
+        body > .page { display: none; }
+        .about-hero, .story-card, .feature-card, .about-cta, .about-faq { border: 1px solid rgba(121,91,205,.18); background: linear-gradient(140deg, rgba(135,96,239,.13), rgba(171,135,248,.035) 54%, transparent), var(--card); box-shadow: 0 14px 38px rgba(73,49,137,.08), inset 0 1px 0 rgba(255,255,255,.72); backdrop-filter: blur(24px) saturate(155%); -webkit-backdrop-filter: blur(24px) saturate(155%); }
+        body.dark .about-hero, body.dark .story-card, body.dark .feature-card, body.dark .about-cta, body.dark .about-faq { box-shadow: 0 16px 42px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.08); }
+        .about-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(30px, 6vw, 64px); border-radius: 32px; }
+        .about-hero::after { content: ""; position: absolute; z-index: -1; width: 300px; height: 300px; right: -110px; top: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(154,116,255,.35), transparent 68%); }
+        .about-eyebrow { display: flex; align-items: center; gap: 9px; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .17em; text-transform: uppercase; }
+        .about-hero h1 { max-width: 850px; margin: 16px 0 14px; color: var(--text); font-size: clamp(2.7rem, 6.5vw, 5.2rem); line-height: .99; letter-spacing: -.035em; font-weight: 850; }
+        .about-hero h1 span { color: var(--accent); }
+        .about-hero .about-lead { max-width: 760px; margin: 0; color: var(--subtext); font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.65; }
+        .about-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 26px; }
+        .about-action { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; color: var(--text); border: 1px solid rgba(121,91,205,.18); border-radius: 999px; background: rgba(255,255,255,.48); font: inherit; font-weight: 760; letter-spacing: .01em; cursor: pointer; }
+        body.dark .about-action { background: rgba(47,34,70,.6); }
+        .about-action.primary { color: #fff; border-color: transparent; background: linear-gradient(115deg,#7653e8,#986ff1); box-shadow: 0 8px 20px rgba(108,72,207,.24); }
+        .about-action svg { width: 18px; height: 18px; fill: currentColor; }
+        .origin-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .8fr); gap: 16px; margin-top: 18px; }
+        .story-card { min-width: 0; padding: clamp(22px, 3.5vw, 34px); border-radius: 25px; }
+        .about-kicker { margin: 0 0 9px; color: var(--accent); font-size: .68rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+        .story-card h2, .features-heading h2, .about-cta h2, .about-faq h2 { margin: 0; color: var(--text); font-size: clamp(1.45rem, 2.8vw, 2rem); line-height: 1.15; letter-spacing: -.015em; }
+        .story-card p { margin: 12px 0 0; color: var(--subtext); line-height: 1.7; }
+        .project-path { display: grid; gap: 10px; align-content: center; }
+        .path-step { display: flex; align-items: center; gap: 13px; padding: 14px; border: 1px solid rgba(121,91,205,.14); border-radius: 17px; background: rgba(255,255,255,.38); }
+        body.dark .path-step { background: rgba(39,27,59,.42); }
+        .path-dot { width: 35px; height: 35px; flex: none; display: grid; place-items: center; color: var(--accent); border-radius: 12px; background: rgba(126,87,226,.12); font-weight: 850; }
+        .path-step strong { display: block; color: var(--text); font-size: .89rem; letter-spacing: .01em; }
+        .path-step small { display: block; margin-top: 3px; color: var(--subtext); font-size: .76rem; }
+        .features-section { margin-top: 38px; }
+        .features-heading { margin-bottom: 15px; }
+        .features-heading p { margin: 7px 0 0; color: var(--subtext); line-height: 1.55; }
+        .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .feature-card { min-width: 0; display: flex; gap: 15px; padding: 21px; border-radius: 22px; }
+        .feature-icon { width: 46px; height: 46px; flex: none; display: grid; place-items: center; color: var(--accent); border: 1px solid rgba(126,87,226,.18); border-radius: 15px; background: rgba(126,87,226,.12); }
+        .feature-icon svg { width: 23px; height: 23px; fill: currentColor; }
+        .feature-card h3 { margin: 2px 0 5px; color: var(--text); font-size: 1rem; letter-spacing: .01em; }
+        .feature-card p { margin: 0; color: var(--subtext); font-size: .88rem; line-height: 1.55; }
+        .about-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+        .about-cta, .about-faq { padding: 23px; border-radius: 22px; }
+        .about-cta p { margin: 9px 0 0; color: var(--subtext); line-height: 1.55; }
+        .about-faq details { padding: 12px 0; border-top: 1px solid rgba(121,91,205,.14); }
+        .about-faq details:first-of-type { margin-top: 10px; }
+        .about-faq summary { color: var(--text); font-weight: 750; letter-spacing: .01em; cursor: pointer; }
+        .about-faq details p { margin: 8px 0 0; color: var(--subtext); font-size: .88rem; line-height: 1.55; }
+        @media (max-width: 760px) { .origin-grid, .about-bottom { grid-template-columns: 1fr; } .project-path { grid-template-columns: 1fr; } .feature-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) { .about-page { padding: 112px 15px 48px; } .about-hero { padding: 28px 22px; border-radius: 24px; } .about-actions { flex-direction: column; } .about-action { width: 100%; } .feature-card { padding: 17px; } }
+    </style>
+    <script src="./assets/liquid-glass/nav-scroll-bridge.js" defer></script>
+</head>
+
+<body>
+    <main class="about-page">
+        <header class="about-hero" data-entry="hero">
+            <div class="about-eyebrow"><span aria-hidden="true">✦</span> About Aurora Engine</div>
+            <h1>A small summer project, <span>with room to grow.</span></h1>
+            <p class="about-lead">Aurora Engine began as a summer project: a simple way to make browser games easier to find and jump into. It has grown into a playful home for games, creative tools, and the settings to make the experience yours.</p>
+            <div class="about-actions">
+                <button class="about-action primary" type="button" data-about-page="activity-library">Explore games <span aria-hidden="true">→</span></button>
+                <button class="about-action" type="button" data-about-page="tools">Browse tools <span aria-hidden="true">→</span></button>
+            </div>
+        </header>
+
+        <section class="origin-grid" data-entry="primary" aria-label="Aurora Engine's story">
+            <article class="story-card">
+                <p class="about-kicker">Where it started</p>
+                <h2>Built for the joy of finding your next favorite.</h2>
+                <p>What started as a summer project grew one idea at a time: make the library easier to browse, bring useful tools into the same place, and keep the interface comfortable to use. Aurora Engine continues to grow around that original goal.</p>
+            </article>
+            <div class="project-path" aria-label="Project milestones">
+                <div class="path-step"><span class="path-dot">01</span><span><strong>A summer idea</strong><small>A straightforward place to find browser games.</small></span></div>
+                <div class="path-step"><span class="path-dot">02</span><span><strong>More ways to explore</strong><small>Categories, search, favorites, and useful tools.</small></span></div>
+                <div class="path-step"><span class="path-dot">03</span><span><strong>Your Aurora Engine</strong><small>A flexible, glassy interface built to feel personal.</small></span></div>
+            </div>
+        </section>
+
+        <section class="features-section" data-entry="secondary" aria-labelledby="about-features-title">
+            <div class="features-heading">
+                <p class="about-kicker">Made to be easy to use</p>
+                <h2 id="about-features-title">A lot to play with. Easy to make your own.</h2>
+                <p>The details are designed to help you get from browsing to playing, creating, or getting something done.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.8 3a7.8 7.8 0 1 0 4.7 14l4.2 4.2 1.4-1.4-4.2-4.2a7.8 7.8 0 0 0-6.1-12.6Zm0 2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Z"/></svg></span>
+                    <div><h3>Find a game fast</h3><p>Search the library or browse by category, then open a game right from its card.</p></div>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H4V4Zm-2 14h20v2H2v-2Zm8-12v8l6-4-6-4Z"/></svg></span>
+                    <div><h3>Games and tools together</h3><p>Explore a broad game collection alongside tools for math, coding, art, planning, and more.</p></div>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 14.2 8l6.1 1.8-6.1 2.1L12 18l-2.2-6.1-6.1-2.1L9.8 8 12 2Zm7 13 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg></span>
+                    <div><h3>Personalize your space</h3><p>Choose a theme, tune animations and glass effects, and customize your browser tab and quick escape shortcut.</p></div>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm1 4v5.4l3.7 2.2-1 1.7-4.7-2.8V7Z"/></svg></span>
+                    <div><h3>Pick up where you left off</h3><p>Keep favorites close and revisit the four most recently played games from the homepage.</p></div>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6v2h3v2H7v-2h3v-2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v11h16V5H4Z"/></svg></span>
+                    <div><h3>Ready for different screens</h3><p>Responsive layouts keep the library, tools, and settings usable across desktop and smaller displays.</p></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-bottom" data-entry="tertiary">
+            <article class="about-cta">
+                <p class="about-kicker">A project that keeps growing</p>
+                <h2>Thanks for being part of it.</h2>
+                <p>New games, tools, and ideas help Aurora Engine keep becoming a more useful place to explore.</p>
+            </article>
+            <section class="about-faq" aria-labelledby="about-quick-answers">
+                <p class="about-kicker">Quick answers</p>
+                <h2 id="about-quick-answers">Good to know</h2>
+                <details><summary>Where do my preferences go?</summary><p>Theme, animation, tab identity, and shortcut preferences are saved in your browser on this device.</p></details>
+                <details><summary>How do I find a certain kind of game?</summary><p>Use search on the Games page or choose a category from the category bar.</p></details>
+                <details><summary>Can I use the site on a smaller screen?</summary><p>The portal layouts adapt for phones and tablets. Individual games and tools may have their own screen requirements.</p></details>
+            </section>
+        </section>
+    </main>
+
+    <div class="page">
+        <div class="about-card">
+            <h1 class="center">About Aurora Engine</h1>
+            <div class="about-grid">
+                <div class="about-main">
+                    <h2 class="accent">Our Mission</h2>
+                    <p>
+                        Aurora Engine exists to provide a clean, minimal, and dependable place to play browser
+                        games.
+                        We prioritize speed, usability, and a clutter-free experience so players can jump straight into
+                        gameplay without distractions.
+                    </p>
+
+                    <h3>How it Works</h3>
+                    <p>
+                        Games are organized into a searchable, curated library. Links open in a lightweight iframe to
+                        keep
+                        navigation immediate and fast. Settings let you tailor the site for school or personal use.
+                    </p>
+
+                    <h3>Highlights</h3>
+                    <ul class="about-features">
+                        <li>Curated Library — Hand-picked games that run well on most devices</li>
+                        <li>Fast Loading — Optimized assets for quick navigation</li>
+                        <li>Privacy Tools — Tab cloak and escape keybind</li>
+                        <li>Responsive Design — Works on school chromebooks, other laptops, tablets, and phones</li>
+                        <li>Customizable Settings — Dark mode & animations toggle</li>
+                    </ul>
+                </div>
+
+                <aside class="about-side">
+                    <h3>Credits</h3>
+                    <p>Created and maintained by the Aurora Engine team. Special thanks to contributors who helped
+                        keep the experience lightweight and reliable.</p>
+
+                    <h3>Privacy & Safety</h3>
+                    <p>
+                        We do not collect personal data by default. Built-in privacy tools (tab cloak, favicon controls)
+                        are session-only and do not persist to storage unless explicitly used via the Settings page.
+                    </p>
+                </aside>
+            </div>
+
+            <hr class="about-sep">
+
+            <h3>More About the Project</h3>
+            <div class="ml-20">
+                <div class="about-section">
+                    <h4>History</h4>
+                    <p>
+                        Started as a weekend project, Aurora Engine gradually expanded as more games and features
+                        were added. The goal has remained consistent: keep the UI minimal and fast while offering useful
+                        tools to customize the browsing experience.
+                    </p>
+
+                    <h4>Values</h4>
+                    <p>
+                        Simplicity, performance, and respect for user privacy. We favor lightweight solutions and avoid
+                        intrusive ads or tracking in the core portal.
+                    </p>
+
+                    <h4>Contributing</h4>
+                    <p>
+                        If you'd like to suggest games or improvements, open an issue on the repository or contribute a
+                        pull request. We welcome constructive contributions that help improve accessibility and
+                        performance.
+                    </p>
+
+                    <h4>Changelog (Major Updates)</h4>
+                    <ul class="about-features">
+                        <li>v6 — Add New Features</li>
+                        <li class="ml-20">v6.3 — Add CelestriumBrowser</li>
+                        <li class="ml-20">v6.2 — CelestriumAI Feature Rollout & Complete Rework</li>
+                        <li class="ml-20">v6.0 — Add CelestriumAI</li>
+                        <li>v5 — Major UI & Functionality Overhaul</li>
+                        <li class="ml-20">v5.3 - Add 404 Page</li>
+                        <li class="ml-20">v5.1 — Search Algorithm & Card Display Mechanism Rework</li>
+                        <li class="ml-20">v5.0 — Games & Tools Display Overhaul</li>
+                        <li>v4 — Architecture Refactor</li>
+                        <li class="ml-20">v4.2 — Addition of Fullscreen & About:Blank Options for Games</li>
+                        <li class="ml-20">v4.0 — Addition of Modular Pages</li>
+                        <li>v3 — Major UI Overhaul</li>
+                        <li class="ml-20">v3.7 — Homepage Rework</li>
+                        <li class="ml-20">v3.5 — Refactored About Page</li>
+                        <li class="ml-20">v3.3 — Introduction of Privacy Settings to Settings</li>
+                        <li class="ml-20">v3.0 — Major Aesthetics Overhaul</li>
+                        <li>v2 — Major UI Overhaul</li>
+                        <li class="ml-20">v2.5 — Introduction of Settings</li>
+                        <li class="ml-20">v2.0 — Addition of 50+ Games</li>
+                        <li>v1.0 — Initial Public Release</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="about-sep">
+
+            <h3>FAQ</h3>
+            <div class="faq">
+                <details>
+                    <summary>Is Aurora Engine free to use?</summary>
+                    <p class="ml-20">Yes, Aurora Engine is freely available and designed for quick access to games.
+                    </p>
+                </details>
+                <details>
+                    <summary>Will it work on school devices?</summary>
+                    <p class="ml-20">Aurora Engine is optimized for Chromebooks and typical school computers, but
+                        network restrictions may block some games.</p>
+                </details>
+                <details>
+                    <summary>How do I request a game/tool, report an issue, request a feature, or contact the
+                        Aurora Engine Team?</summary>
+                    <p class="ml-20">Open an issue on the project's repository by going to <a
+                            href="https://github.com/celestrium-games/portal/issues" target="_blank">our issues page</a>
+                        and clicking on the green "New issue" button. We will review submissions periodically. You can
+                        expect a response within a week, except during holidays and major testing weeks (AP Testing,
+                        State Testing, Finals Week).</p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Apply saved theme on load
+        document.body.className = localStorage.getItem('aurora-theme') || 'device';
+        window.parent?.postMessage({ type: 'pageLoaded' }, '*');
+
+        document.querySelectorAll('[data-about-page]').forEach(button => {
+            button.addEventListener('click', () => window.parent?.postMessage({ type: 'openPage', page: button.dataset.aboutPage }, '*'));
+        });
+
+        // Listen for theme and animations changes from parent
+        window.addEventListener('message', (e) => {
+            if (e.data.type === 'themeChange') {
+                document.body.className = e.data.theme;
+            }
+            if (e.data.type === 'animationsChange') {
+                if (e.data.enabled) {
+                    document.documentElement.classList.remove('no-animations');
+                } else {
+                    document.documentElement.classList.add('no-animations');
+                }
+            }
+        });
+    </script>
+    <script>
+        (function () {
+            function normalizeKeyName(key) {
+                if (!key) return null;
+                const s = key.toLowerCase();
+                if (s === ' ') return 'space';
+                if (s === 'esc') return 'escape';
+                if (s === 'return') return 'enter';
+                if (s === 'arrowleft' || s === 'arrowright' || s === 'arrowup' || s === 'arrowdown') return s;
+                if (s === 'control' || s === 'ctrl' || s === 'shift' || s === 'alt' || s === 'meta') return null;
+                if (/^f\d{1,2}$/.test(s)) return s;
+                return s.length === 1 ? s : s;
+            }
+            function normalizeFromCode(code) {
+                if (!code) return null;
+                if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
+                if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+                return null;
+            }
+            function matchesKeybind(e, kb) {
+                if (!kb || !kb.key) return false;
+                const k = normalizeFromCode(e.code) || normalizeKeyName(e.key);
+                return k === kb.key && e.ctrlKey === !!kb.ctrl && e.metaKey === !!kb.meta && e.altKey === !!kb.alt && e.shiftKey === !!kb.shift;
+            }
+            document.addEventListener('keydown', e => {
+                const kbJSON = localStorage.getItem('aurora-keybind');
+                const kb = kbJSON ? JSON.parse(kbJSON) : null;
+                if (matchesKeybind(e, kb)) {
+                    try { window.parent.postMessage({ type: 'triggerKeybind' }, '*'); } catch { }
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

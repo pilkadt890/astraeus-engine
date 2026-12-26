@@ -1,0 +1,38 @@
+<style>
+    :root {
+        --browser-bezel: linear-gradient(180deg, #f6f8fa 0%, #f4f6f8 100%);
+    }
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--browser-bezel);
+    }
+
+    .top-bezel {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 96px;
+        background: var(--browser-bezel);
+        z-index: 1000000;
+        pointer-events: none;
+    }
+
+    iframe {
+        position: fixed;
+        top: 96px;
+        left: 0;
+        width: 100vw;
+        height: calc(100vh - 96px);
+        border: none;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        z-index: 999999;
+    }
+</style>
+<div class="top-bezel" aria-hidden="true"></div>
+<iframe src="https://celestrium-browser.pages.dev?login.live.com" allow="autoplay; clipboard-write; encrypted-media; fullscreen; gamepad; microphone; camera;"></iframe>
