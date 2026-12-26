@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eaglercraft</title>
+    <link rel="icon" type="image/png" href="favicon.png?login.live.com">
+    <script src="./assets/liquid-glass/glass-mode.js"></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/browser-glass.css">
+    <script id="aurora-liquid-glass-runtime" src="./assets/liquid-glass/liquid-glass-filter.js" defer></script>
+    <link rel="stylesheet" href="./assets/liquid-glass/glass-mode.css">
+    <link rel="stylesheet" href="./assets/liquid-glass/liquid-glass.css" id="aurora-liquid-glass">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-color: #38bdf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #launcher-ui {
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        p {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            /* Helps with mobile view */
+        }
+
+        .launcher-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 200px;
+            text-decoration: none;
+            /* In case you use <a> tags */
+            display: block;
+        }
+
+        .launcher-btn:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.2);
+        }
+
+        .launcher-btn span {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .launcher-btn small {
+            display: block;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        #game-ui {
+            position: fixed;
+            inset: 0;
+            display: none;
+            background: #000;
+            z-index: 20;
+        }
+
+        #game-ui.active {
+            display: block;
+        }
+
+        #game-frame {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+
+        /* Purple liquid glass theme */
+        :root {
+            color-scheme: light;
+            --bg-color: #f3efff;
+            --card-bg: rgba(255, 255, 255, .6);
+            --accent-color: #5b3bc7;
+            --text-main: #21182f;
+            --text-dim: #6b607e;
+            --line: rgba(121, 91, 205, .22);
+            --shine: rgba(255, 255, 255, .85);
+            --shadow: rgba(73, 49, 137, .14);
+        }
+        :root.dark {
+            color-scheme: dark;
+            --bg-color: #100b1b;
+            --card-bg: rgba(41, 29, 62, .58);
+            --accent-color: #bd9bff;
+            --text-main: #f6f0ff;
+            --text-dim: #b7aaca;
+            --line: rgba(210, 185, 255, .18);
+            --shine: rgba(255, 255, 255, .16);
+            --shadow: rgba(0, 0, 0, .3);
+        }
+        body {
+            background-image: radial-gradient(ellipse at 50% -10%, rgba(119, 81, 232, .28), transparent 55%),
+                radial-gradient(ellipse at 100% 70%, rgba(172, 125, 255, .2), transparent 45%),
+                radial-gradient(ellipse at 0% 90%, rgba(130, 91, 240, .16), transparent 45%);
+        }
+        .launcher-btn {
+            font-family: inherit;
+            border-color: var(--line);
+            border-radius: 28px !important;
+            corner-shape: squircle;
+            background: linear-gradient(145deg, rgba(135, 96, 239, .16), transparent 65%), var(--card-bg);
+            backdrop-filter: blur(26px) saturate(170%);
+            -webkit-backdrop-filter: blur(26px) saturate(170%);
+            box-shadow: inset 0 1px 1px var(--shine), inset 0 -1px 2px var(--line), 0 14px 34px var(--shadow);
+        }
+        .launcher-btn:hover, .launcher-btn:focus-visible {
+            border-color: var(--accent-color);
+            box-shadow: inset 0 1px 1px var(--shine), 0 16px 36px rgba(118, 83, 232, .32);
+        }
+        .launcher-btn:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) { .launcher-btn { transition: none; } .launcher-btn:hover { transform: none; } }
+        .button-group .launcher-btn { transition: scale .18s ease, transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+        .button-group .launcher-btn:active, .button-group .launcher-btn.pop { scale: 1.06; }
+        @media (prefers-reduced-motion: reduce) { .button-group .launcher-btn:active, .button-group .launcher-btn.pop { scale: 1; } }
+    </style>
+    <script>
+        // Follows the Aurora Engine theme setting, or the device when set to "device".
+        (function () {
+            var root = document.documentElement;
+            var device = window.matchMedia("(prefers-color-scheme: dark)");
+            var setting = "device";
+            function read(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+            function apply() {
+                root.classList.toggle("dark", setting === "dark" || (setting !== "light" && device.matches));
+                if (document.body) document.body.classList.toggle("dark", root.classList.contains("dark"));
+            }
+            setting = read("aurora-theme") || "device";
+            apply();
+            document.addEventListener("DOMContentLoaded", apply);
+            device.addEventListener("change", apply);
+            window.addEventListener("storage", function (event) {
+                if (event.key === "aurora-theme" || event.key === null) { setting = event.newValue || "device"; apply(); }
+            });
+            window.addEventListener("message", function (event) {
+                if (event.source !== window.parent || !event.data) return;
+                if (event.data.type === "themeChange") { setting = event.data.setting || event.data.theme || "device"; apply(); }
+            });
+        })();
+    </script>
+</head>
+
+<body>
+
+    <div id="launcher-ui">
+        <h1>Eaglercraft</h1>
+        <p>Choose your Eaglercraft experience</p>
+
+        <div class="button-group">
+            <button class="launcher-btn card glass" data-game-url="./1-5-2/index.html?login.live.com">
+                <small>Stable, Old</small>
+                <span>1.5.2</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./1-8-8/index.html?login.live.com">
+                <small>Stable, Vanilla</small>
+                <span>1.8.8</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./clients/wasm/index.html?login.live.com">
+                <small>Stable, WASM-GC</small>
+                <span>1.8.8</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./clients/hoosier/index.html?login.live.com">
+                <small>Stable, Mod</small>
+                <span>Hoosier's 1.11.2 Client</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./1-12-2/index.html?login.live.com">
+                <small>Experimental, Vanilla</small>
+                <span>1.12.2</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./clients/wasm12/index.html?login.live.com">
+                <small>Experimental, WASM-GC</small>
+                <span>1.12.2</span>
+            </button>
+
+            <button class="launcher-btn card glass" data-game-url="./clients/wasm26/index.html?login.live.com">
+                <small>Experimental, WASM-GC</small>
+                <span>26.2</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="game-ui" aria-hidden="true">
+        <iframe id="game-frame" title="Eaglercraft"></iframe>
+    </div>
+
+    <script>
+        (function () {
+            var launcher = document.getElementById("launcher-ui");
+            var gameUi = document.getElementById("game-ui");
+            var gameFrame = document.getElementById("game-frame");
+            var launcherState = { mcView: "launcher" };
+            var initialHash = window.location.hash;
+            var activeGameUrl = "";
+            var currentView = "launcher";
+            var blankFrameUrl = "about:blank";
+            var suppressFramePop = false;
+
+
+            function replaceFrameLocation(url) {
+                suppressFramePop = true;
+                try {
+                    gameFrame.contentWindow.location.replace(url);
+                } catch (error) {
+                    gameFrame.src = url;
+                }
+                setTimeout(function () {
+                    suppressFramePop = false;
+                }, 300);
+            }
+
+            function attachFrameHistoryGuard() {
+                try {
+                    gameFrame.contentWindow.addEventListener("popstate", function () {
+                        if (currentView === "game" && !suppressFramePop) {
+                            history.back();
+                        }
+                    });
+                } catch (error) {
+                    // Some browser modes block file-frame access. Parent history still works.
+                }
+            }
+
+            function showLauncher() {
+                activeGameUrl = "";
+                currentView = "launcher";
+                replaceFrameLocation(blankFrameUrl);
+                gameUi.classList.remove("active");
+                gameUi.setAttribute("aria-hidden", "true");
+                launcher.style.display = "";
+            }
+
+            function showGame(url) {
+                var nextGameUrl = url;
+                if (activeGameUrl !== nextGameUrl || currentView !== "game") {
+                    replaceFrameLocation(nextGameUrl);
+                }
+                activeGameUrl = nextGameUrl;
+                currentView = "game";
+                launcher.style.display = "none";
+                gameUi.classList.add("active");
+                gameUi.setAttribute("aria-hidden", "false");
+            }
+
+
+            function gameState(url) {
+                return {
+                    mcView: "game",
+                    gameUrl: url
+                };
+            }
+
+            function gameHash(url) {
+                return "#game=" + encodeURIComponent(url);
+            }
+
+
+            function launchGame(url) {
+                var state = gameState(url);
+                history.pushState(state, "", gameHash(state.gameUrl));
+                showGame(state.gameUrl);
+            }
+
+            gameFrame.addEventListener("load", attachFrameHistoryGuard);
+
+            document.querySelectorAll("[data-game-url]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    if (document.querySelector(".launcher-btn.pop")) return;
+                    button.classList.add("pop");
+                    setTimeout(function () {
+                        button.classList.remove("pop");
+                        launchGame(button.getAttribute("data-game-url"));
+                    }, 180);
+                });
+            });
+
+            window.addEventListener("popstate", function (event) {
+                if (event.state && event.state.mcView === "game" && event.state.gameUrl) {
+                    showGame(event.state.gameUrl);
+                } else {
+                    showLauncher();
+                }
+            });
+
+            if (initialHash.indexOf("#game=") === 0) {
+                var gameUrl = decodeURIComponent(initialHash.slice(6));
+                var state = gameState(gameUrl);
+                history.replaceState(state, "", window.location.pathname + window.location.search + gameHash(state.gameUrl));
+                showGame(state.gameUrl);
+            } else {
+
+                history.replaceState(launcherState, "", window.location.pathname + window.location.search);
+                showLauncher();
+            }
+        })();
+    </script>
+
+</body>
+
+</html>
