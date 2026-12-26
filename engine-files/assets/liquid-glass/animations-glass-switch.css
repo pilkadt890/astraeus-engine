@@ -1,0 +1,173 @@
+/* Switch styles adapted from https://github.com/winaviation/liquid-glass-demo */
+.animations-glass-control {
+    --switch-surface: var(--card, #fff);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 83px;
+    height: 44px;
+    flex: 0 0 83px;
+}
+.animations-glass-control input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.animations-glass-control .switch-thumb-clone-inner::before {
+    content: "";
+    position: absolute;
+    left: var(--track-left, 0);
+    top: var(--track-top, 0);
+    width: 167px;
+    height: 68px;
+    border-radius: 33.5px;
+    background-color: var(--switch-track-color, #94949f77);
+}
+
+
+.animations-glass-control .switch-container {
+    position: relative;
+}
+
+.animations-glass-control .switch-track {
+    display: inline-block;
+    position: relative;
+    width: 160px;
+    height: 67px;
+    background-color: #94949f77;
+    border-radius: 33.5px;
+    cursor: pointer;
+}
+
+body.dark .animations-glass-control:has(input:checked) .switch-track {
+    background-color: rgb(126, 82, 224);
+}
+
+body.dark .animations-glass-control:has(input:checked) .switch-thumb-clone-inner::before {
+    background-color: rgb(126, 82, 224);
+}
+
+body.dark .animations-glass-control:has(input:not(:checked)) .switch-track {
+    background-color: #94949f77;
+}
+
+body.dark .animations-glass-control:has(input:not(:checked)) .switch-thumb-clone-inner::before {
+    background-color: #94949f77;
+}
+
+.animations-glass-control .switch-thumb {
+    position: absolute;
+    width: 146px;
+    height: 92px;
+    border-radius: 46px;
+    top: 33.5px; /* trackHeight / 2 */
+    transform: translateY(-50%) scale(0.65);
+    transform-origin: center center;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    background-color: rgba(255, 255, 255, 1);
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    will-change: transform, left, background-color, box-shadow;
+}
+
+.animations-glass-control .switch-thumb-clone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    z-index: 1;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.animations-glass-control .switch-thumb-clone-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        radial-gradient(
+            120% 100% at 10% 0%,
+            var(--bg-primary),
+            var(--bg-secondary)
+        );
+    background-size:
+        24px 24px,
+        24px 24px,
+        100% 100%;
+    background-position:
+        12px 12px,
+        12px 12px,
+        0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    .animations-glass-control .switch-thumb-clone-inner {
+        background-image:
+            linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px
+            ),
+            radial-gradient(
+                120% 100% at 10% 0%,
+                var(--bg-primary),
+                var(--bg-secondary)
+            );
+    }
+}
+
+.animations-glass-control .switch-thumb-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    z-index: 3;
+    pointer-events: none;
+}
+
+
+.animations-glass-control .switch-container {
+    line-height: 0;
+    flex: 0 0 160px;
+    transform: scale(.45);
+    transform-origin: center;
+}
+.animations-glass-control .switch-track {
+    vertical-align: middle;
+    touch-action: none;
+    user-select: none;
+}
+.animations-glass-control .switch-track::after {
+    content: "";
+    position: absolute;
+    inset: -16px -12px;
+}
+.animations-glass-control .switch-thumb-clone-inner {
+    background: transparent;
+}
+.animations-glass-control .switch-track {
+    outline: none;
+}
+.setting-row:has(.animations-glass-control:not([data-pointer-focus]) input:focus-visible) #animationsLabel {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.animations-glass-control .switch-thumb-clone { pointer-events: none; }

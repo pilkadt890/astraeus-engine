@@ -1,0 +1,10 @@
+/* The flat mode keeps the same surfaces and layout without backdrop captures. */
+@layer aurora-glass-off {
+    :root.aurora-refraction-disabled,
+    :root.aurora-refraction-disabled *,
+    :root.aurora-refraction-disabled *::before,
+    :root.aurora-refraction-disabled *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}

@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="./engine-files/assets/liquid-glass/glass-mode.js"></script>
+    <link rel="stylesheet" href="./engine-files/assets/liquid-glass/browser-glass.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Engine</title>
+    <meta name="application-name" content="Aurora Engine">
+    <meta name="app-version" content="7.0.0">
+    <link rel="icon" type="image/svg+xml" href="./engine-files/assets/aurora/aurora-mark.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="./engine-files/assets/liquid-glass/liquid-glass.css" id="aurora-liquid-glass">
+
+    <style>
+        :root {
+            --bg: #f3efff;
+            --card: rgba(246, 243, 255, 0.76);
+            --text: #21182f;
+            --accent: #7653e8;
+            --subtext: #706482;
+            --glass-border: rgba(211, 194, 255, 0.52);
+        }
+
+        body.dark {
+            --bg: #100b1b;
+            --card: rgba(31, 23, 47, 0.78);
+            --text: #f6f0ff;
+            --subtext: #b4a8c7;
+            --accent: #bd9bff;
+            --glass-border: rgba(207, 182, 255, 0.18);
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            font-size: 16px;
+            background: var(--bg);
+            color: var(--text);
+            transition: background .3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        body, body *:not(i):not(svg):not(path):not([class^="fa-"]):not([class*=" fa-"]) {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif !important;
+        }
+
+        .bg-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            filter: blur(80px);
+            opacity: 0.12;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(10%, 15%) scale(1.1);
+            }
+        }
+
+        .nav-symbol { width: 1em; height: 1em; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .nav-icon-image { width: 1em; height: 1em; flex: none; object-fit: contain; }
+        nav .logo-img { filter: drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 7px rgba(255,255,255,.68)); }
+        body.dark nav .logo-img { filter: drop-shadow(0 0 2px rgba(255,255,255,.92)) drop-shadow(0 0 7px rgba(255,255,255,.54)); }
+        body.dark .nav-icon-image { filter: invert(1); }
+        body.dark img[src*="/assets/icons/"] { filter: brightness(0) invert(1) !important; }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav .logo {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        nav .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-img {
+            width: 44px;
+            height: 44px;
+            display: inline-block;
+        }
+
+        .brand-wordmark {
+            margin-left: 12px;
+            color: var(--text);
+            font-size: .98rem;
+            font-weight: 850;
+            letter-spacing: .13em;
+            white-space: nowrap;
+        }
+
+        .brand-wordmark span {
+            color: var(--accent);
+            font-weight: 650;
+        }
+
+        nav .links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            min-width: 0;
+            flex: 1 1 auto;
+            justify-content: flex-end;
+            overflow: visible;
+        }
+
+        nav .links a {
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            color: var(--text);
+            border-radius: 12px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.75;
+            flex: none;
+        }
+
+        nav .links a:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.04);
+            color: var(--accent);
+        }
+
+        /* Keep the navigation pill self-contained so it looks the same if the
+           optional shared glass stylesheet is unavailable. */
+        nav.liquid-glass-toolbar {
+            position: fixed !important;
+            top: 12px;
+            left: 18px;
+            right: 18px;
+            transition: transform 320ms cubic-bezier(0.22, 0.68, 0, 1);
+        }
+
+        nav.liquid-glass-toolbar, #gameControlBar {
+            --liquid-glass-toolbar-radius: 36px;
+            box-sizing: border-box;
+            background: rgba(126, 99, 190, .12) !important;
+            background-image: none !important;
+            backdrop-filter: blur(16px) saturate(155%);
+            -webkit-backdrop-filter: blur(16px) saturate(155%);
+            border: 1px solid rgba(190, 168, 244, .48) !important;
+            border-radius: var(--liquid-glass-toolbar-radius) !important;
+            box-shadow: inset 0 3px 6px rgba(61, 43, 111, .12), inset 0 -4px 5px rgba(76, 55, 126, .15), 0 7px 20px rgba(73, 52, 130, .16) !important;
+            overflow: visible !important;
+        }
+
+        nav.liquid-glass-toolbar::after, #gameControlBar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: calc(var(--liquid-glass-toolbar-radius) - 1px);
+            border: 1px solid rgba(255, 255, 255, .28);
+            border-top-color: transparent;
+            border-bottom-color: transparent;
+            box-shadow: inset 2px 0 4px rgba(255, 255, 255, .66), inset -2px 0 4px rgba(207, 187, 255, .46);
+            background: linear-gradient(to bottom, rgba(255,255,255,.09), rgba(255,255,255,.02) 10%, transparent 25%);
+            pointer-events: none;
+        }
+
+        nav.liquid-glass-toolbar > :not(.specy-liquid-glass-host) { position: relative; z-index: 2; }
+        #navLinks a {
+            opacity: 1 !important;
+            border: 1px solid transparent !important;
+            outline: 1px solid transparent !important;
+            outline-offset: 0 !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            text-shadow: 0 1px 2px rgba(255,255,255,.98), 0 0 5px rgba(255,255,255,.82), 0 1px 7px rgba(61,43,111,.28);
+            transition: transform 200ms cubic-bezier(.2,.75,.25,1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, text-shadow 280ms ease, filter 280ms ease;
+        }
+        #navLinks a > i, #navLinks a > .nav-icon-image, #navLinks a > svg, #navLinks a > span { position: relative; z-index: 0; border: 1px solid transparent; border-radius: 999px; transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease, filter 280ms ease; }
+        #navLinks a > i { padding: 4px; margin: -4px -2px -4px -4px; background: transparent; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 6px rgba(255,255,255,.68)); }
+        #navLinks a > .nav-icon-image, #navLinks a > svg { filter: drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 6px rgba(255,255,255,.68)); }
+        #navLinks a > .nav-icon-image {
+            border: 0 !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            width: 1.15em;
+            height: 1.15em;
+            flex: 0 0 1.15em;
+            object-fit: contain;
+            object-position: center;
+            clip-path: none !important;
+        }
+        #navLinks a > span { padding: 2px 6px; margin: -2px -6px; background: transparent; box-shadow: none; text-shadow: 0 0 3px rgba(255,255,255,.98), 0 0 8px rgba(255,255,255,.62); }
+        #navLinks a:hover {
+            transform: translateY(-2px) scale(1.02);
+            border-color: transparent !important;
+            outline-color: transparent !important;
+            background: rgba(250, 247, 255, .86) !important;
+            background-image: linear-gradient(to bottom, rgba(255,255,255,.32), rgba(255,255,255,.09) 30%, rgba(80,55,136,.08)) !important;
+            backdrop-filter: blur(10px) saturate(145%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.62), inset 0 -2px 4px rgba(75,54,125,.12), 0 3px 10px rgba(68,48,121,.14) !important;
+        }
+        /* Avoid stacking a second backdrop blur over the refractive toolbar at the top. */
+        nav:not(.liquid-glass-scrolled) #navLinks a:hover {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        #navLinks a:focus-visible { outline: 0 solid transparent !important; outline-offset: 0 !important; }
+        #navLinks a:active { transform: translateY(1px) scale(.98); box-shadow: inset 0 2px 4px rgba(75,54,125,.16), inset 0 1px 0 rgba(255,255,255,.72) !important; }
+        #navLinks > a.is-active {
+            color: var(--accent) !important;
+            position: relative;
+            opacity: 1 !important;
+            transform: none;
+            background: rgba(255,255,255,.14) !important;
+            border-color: rgba(255,255,255,.42) !important;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,.72), inset 0 -1px 2px rgba(91,63,160,.1), 0 1px 4px rgba(75,51,140,.1) !important;
+        }
+        #navLinks > a.is-active::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,.58), inset 0 -1px 2px rgba(105,75,174,.1);
+        }
+        #navLinks > a.is-active > .nav-icon-image,
+        #navLinks > a.is-active > svg,
+        #navLinks > a.is-active > i { filter: drop-shadow(0 0 2px rgba(255,255,255,1)) drop-shadow(0 2px 4px rgba(91,63,160,.28)); }
+        #navLinks > a.is-active > span { text-shadow: 0 1px 2px rgba(255,255,255,1), 0 0 6px rgba(255,255,255,.82), 0 1px 4px rgba(91,63,160,.26); }
+        #navLinks > a.is-active:hover {
+            transform: translateY(-2px) scale(1.02);
+            background: rgba(250,247,255,.86) !important;
+            background-image: linear-gradient(to bottom, rgba(255,255,255,.32), rgba(255,255,255,.09) 30%, rgba(80,55,136,.08)) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.62), inset 0 -2px 4px rgba(75,54,125,.12), 0 3px 10px rgba(68,48,121,.14) !important;
+        }
+        body.dark #navLinks > a.is-active { background: rgba(157,125,215,.16) !important; border-color: rgba(226,211,255,.3) !important; box-shadow: inset 0 1px 2px rgba(255,255,255,.2), inset 0 -1px 3px rgba(0,0,0,.2), 0 1px 5px rgba(0,0,0,.16) !important; }
+        body.dark #navLinks > a.is-active:hover { background: rgba(48,36,72,.94) !important; background-image: linear-gradient(to bottom, rgba(226,210,255,.14), rgba(78,56,117,.22)) !important; }
+        nav.liquid-glass-scrolled #navLinks a > i { background: transparent; border-color: transparent; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.82)) drop-shadow(0 0 6px rgba(255,255,255,.42)); }
+        nav.liquid-glass-scrolled #navLinks a > span { background: transparent; border-color: transparent; box-shadow: none; text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 6px rgba(255,255,255,.7); }
+        nav.liquid-glass-scrolled #navLinks a { text-shadow: none; filter: none; }
+        body.dark nav.liquid-glass-toolbar, body.dark #gameControlBar { background-color: rgba(44, 31, 70, .44) !important; border-color: rgba(211, 188, 255, .22) !important; box-shadow: inset 0 1px 3px rgba(255,255,255,.12), inset 0 4px 3px rgba(0,0,0,.2), inset 0 -4px 5px rgba(0,0,0,.24), 0 7px 20px rgba(0,0,0,.27) !important; }
+        body.dark nav.liquid-glass-toolbar::after, body.dark #gameControlBar::after { border-color: rgba(255,255,255,.18); border-top-color: transparent; border-bottom-color: transparent; box-shadow: inset 2px 0 4px rgba(255,255,255,.42), inset -2px 0 4px rgba(201,177,255,.25); }
+        body.dark #navLinks a { color: var(--text); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 5px rgba(255,255,255,.64), 0 1px 7px rgba(0,0,0,.28); }
+        body.dark #navLinks a > i, body.dark #navLinks a > .nav-icon-image, body.dark #navLinks a > svg { filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.5)); }
+        body.dark #navLinks a > span { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 5px rgba(255,255,255,.7), 0 0 8px rgba(255,255,255,.42); }
+        body.dark #navLinks a:hover { background: rgba(48, 36, 72, .94) !important; background-image: linear-gradient(to bottom, rgba(226,210,255,.14), rgba(78,56,117,.22)) !important; }
+        @supports (backdrop-filter: url(#auroraLiquidGlassToolbar)) {
+            nav.liquid-glass-toolbar { backdrop-filter: blur(1.2px) url(#auroraLiquidGlassToolbar) !important; -webkit-backdrop-filter: blur(1.2px) url(#auroraLiquidGlassToolbar) !important; }
+            #gameControlBar { backdrop-filter: blur(1.2px) url(#auroraLiquidGlassControls) !important; -webkit-backdrop-filter: blur(1.2px) url(#auroraLiquidGlassControls) !important; }
+            .nav-more-menu { backdrop-filter: blur(1.2px) url(#auroraLiquidGlassOverflow) !important; -webkit-backdrop-filter: blur(1.2px) url(#auroraLiquidGlassOverflow) !important; }
+        }
+        nav.liquid-glass-toolbar.nav-overflow-open {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .nav-more {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: none;
+        }
+
+        .nav-more.has-overflow { display: flex; }
+        #navLinks.nav-collapsed > a[data-page] { display: none !important; }
+        #navLinks:not(.nav-collapsed) .nav-more { display: none; }
+        #navLinks.nav-collapsed .nav-more > summary { width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 999px; }
+        #navLinks.nav-collapsed .nav-more > summary .more-label { display: none; }
+
+        .nav-more > summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .24);
+            color: var(--text);
+            background: rgba(255, 255, 255, .16);
+            backdrop-filter: blur(8px) saturate(185%);
+            -webkit-backdrop-filter: blur(8px) saturate(185%);
+            box-shadow:
+                inset 1px 1px 1px rgba(255, 255, 255, .24),
+                inset -1px -1px 3px rgba(255, 255, 255, .78),
+                0 3px 10px rgba(25, 35, 56, .1);
+            cursor: pointer;
+            opacity: .75;
+            font-size: .95rem;
+            font-weight: 600;
+            transition: all .2s;
+        }
+
+        .nav-more > summary::-webkit-details-marker { display: none; }
+        /* Keep the circular overflow control on the same surface and feedback as nav links. */
+        #navLinks .nav-more > summary {
+            opacity: 1;
+            border: 1px solid transparent !important;
+            outline: 1px solid transparent !important;
+            outline-offset: 0;
+            color: var(--text);
+            background: transparent !important;
+            background-image: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            text-shadow: 0 1px 2px rgba(255,255,255,.98), 0 0 5px rgba(255,255,255,.82), 0 1px 7px rgba(61,43,111,.28);
+            transition: transform 200ms cubic-bezier(.2,.75,.25,1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, text-shadow 280ms ease, filter 280ms ease;
+        }
+
+        #navLinks .nav-more > summary:hover, #navLinks .nav-more[open] > summary {
+            opacity: 1;
+            color: var(--accent);
+            transform: translateY(-2px) scale(1.02);
+            border-color: transparent !important;
+            outline-color: transparent !important;
+            background: rgba(250, 247, 255, .86) !important;
+            background-image: linear-gradient(to bottom, rgba(255,255,255,.32), rgba(255,255,255,.09) 30%, rgba(80,55,136,.08)) !important;
+            backdrop-filter: blur(10px) saturate(145%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.62), inset 0 -2px 4px rgba(75,54,125,.12), 0 3px 10px rgba(68,48,121,.14) !important;
+        }
+
+        nav:not(.liquid-glass-scrolled) #navLinks .nav-more > summary:hover,
+        nav:not(.liquid-glass-scrolled) #navLinks .nav-more[open] > summary {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        #navLinks .nav-more > summary:active {
+            transform: translateY(1px) scale(.98);
+            box-shadow: inset 0 2px 4px rgba(75,54,125,.16), inset 0 1px 0 rgba(255,255,255,.72) !important;
+        }
+
+        #navLinks .nav-more > summary > .nav-symbol {
+            filter: drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 6px rgba(255,255,255,.68));
+        }
+
+        body.dark #navLinks .nav-more > summary {
+            color: var(--text);
+            text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 5px rgba(255,255,255,.64), 0 1px 7px rgba(0,0,0,.28);
+        }
+
+        body.dark #navLinks .nav-more > summary > .nav-symbol {
+            filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.5));
+        }
+
+        body.dark #navLinks .nav-more > summary:hover,
+        body.dark #navLinks .nav-more[open] > summary {
+            background: rgba(48,36,72,.94) !important;
+            background-image: linear-gradient(to bottom, rgba(226,210,255,.14), rgba(78,56,117,.22)) !important;
+        }
+
+        .nav-more-menu {
+            position: absolute;
+            z-index: 1010;
+            top: calc(100% + 12px);
+            right: 0;
+            min-width: 226px;
+            padding: 9px;
+            border: 1px solid rgba(190, 168, 244, .25);
+            border-radius: 18px;
+            background-color: rgba(126, 99, 190, .12);
+            background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none),
+                radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.03), transparent 80%),
+                radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.025), transparent 80%),
+                linear-gradient(to bottom, transparent, rgba(161,128,239,.01) 75%, rgba(209,192,255,.02) 96%, transparent);
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            box-shadow: inset 0 3px 6px rgba(61, 43, 111, .12), inset 0 -4px 5px rgba(76, 55, 126, .15), 0 7px 20px rgba(73, 52, 130, .16);
+            backdrop-filter: blur(16px) saturate(155%);
+            -webkit-backdrop-filter: blur(16px) saturate(155%);
+        }
+
+        #navLinks .nav-more-menu a {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 43px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, .38) !important;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .7) !important;
+            box-shadow: 0 2px 8px rgba(20, 28, 48, .07) !important;
+            text-shadow: none;
+        }
+
+        #navLinks .nav-more-menu a + a { margin-top: 5px; }
+        #navLinks .nav-more-menu a:hover {
+            background: rgba(114, 137, 255, .7) !important;
+            border-color: rgba(114, 137, 255, .3) !important;
+            box-shadow: 0 4px 12px rgba(40, 48, 92, .12) !important;
+        }
+
+        #navLinks .nav-more-menu .mobile-nav-link { display: flex; }
+
+        nav.liquid-glass-toolbar { overflow: visible !important; }
+
+        body.dark .nav-more-menu {
+            background-color: rgba(44, 31, 70, .44);
+            background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none),
+                radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.04), transparent 80%),
+                radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.035), transparent 80%),
+                linear-gradient(to bottom, rgba(10,11,16,.22), transparent 46%, rgba(161,128,239,.02) 86%, rgba(0,0,0,.22));
+            border-color: rgba(211, 188, 255, .1);
+            box-shadow: inset 0 1px 3px rgba(255,255,255,.02), inset 0 4px 3px rgba(0,0,0,.2), inset 0 -4px 5px rgba(0,0,0,.24), 0 7px 20px rgba(0,0,0,.27);
+        }
+
+        body.dark #navLinks .nav-more-menu a {
+            color: var(--text);
+            background: rgba(44, 31, 70, .7) !important;
+            border-color: rgba(255, 255, 255, .28) !important;
+        }
+
+        body.dark #navLinks .nav-more-menu a:hover {
+            background: rgba(48, 36, 72, .72) !important;
+        }
+
+        :root.aurora-refraction-disabled .nav-more-menu {
+            background-color: rgba(237, 232, 248, .78);
+            background-image: linear-gradient(145deg, rgba(255,255,255,.2), rgba(229,221,241,.12) 52%, rgba(204,194,222,.16)) !important;
+            border-color: rgba(130, 112, 161, .22);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(90,72,120,.08), 0 8px 22px rgba(27,18,45,.16);
+            backdrop-filter: blur(10px) saturate(120%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(120%) !important;
+        }
+
+        :root.aurora-refraction-disabled body.dark .nav-more-menu {
+            background-color: rgba(36, 30, 52, .84);
+            background-image: linear-gradient(145deg, rgba(156,135,190,.14), rgba(55,45,72,.2) 55%, rgba(19,17,29,.28)) !important;
+            border-color: rgba(206, 190, 235, .18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.16), 0 7px 20px rgba(0,0,0,.24);
+        }
+
+        @media (max-width: 700px) {
+            nav.liquid-glass-toolbar { padding: 10px 14px; }
+            .logo-img { width: 36px; height: 36px; }
+            .brand-wordmark { margin-left: 7px; font-size: .7rem; letter-spacing: .08em; }
+            nav .links { gap: 0; }
+            .nav-more > summary { width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 999px; font-size: 1rem; }
+            .nav-more > summary .more-label { display: none; }
+            .nav-more-menu { top: calc(100% + 11px); min-width: min(250px, calc(100vw - 28px)); }
+        }
+
+        body.dark nav .links a:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #pageIframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: transparent;
+        }
+
+        body.tools-fullscreen #pageIframe {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            width: 100vw;
+            height: 100vh;
+            flex: none;
+        }
+
+        nav.game-nav-hidden {
+            transform: translateY(calc(-100% - 16px));
+            pointer-events: none;
+        }
+
+        body.always-show-top-bar #gameContainer {
+            padding-top: 92px;
+        }
+
+        body.browser-fullscreen #gameControlBar,
+        body.browser-fullscreen #gameControlReveal {
+            display: none !important;
+        }
+
+        nav.scroll-nav-hidden {
+            transform: translateY(calc(-100% - 16px));
+            pointer-events: none;
+        }
+
+        nav.liquid-glass-toolbar.scroll-nav-hidden {
+            transform: translate3d(0, calc(-100% - 20px), 0) !important;
+            pointer-events: none !important;
+        }
+
+        nav.liquid-glass-toolbar {
+            transition: transform 320ms cubic-bezier(0.22, 0.68, 0, 1) !important;
+        }
+
+        /* Once hidden, release the glass layer from painting and compositing. */
+        nav.liquid-glass-toolbar.game-nav-hidden,
+        nav.liquid-glass-toolbar.scroll-nav-hidden {
+            visibility: hidden;
+            transition: transform 320ms cubic-bezier(0.22, 0.68, 0, 1), visibility 0s linear 320ms !important;
+        }
+
+        :root.liquid-motion-disabled nav.liquid-glass-toolbar {
+            transition: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            nav.scroll-nav-hidden {
+                transition: none !important;
+            }
+        }
+
+        #gameNavReveal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 16px;
+            z-index: 2205;
+        }
+
+        #gameNavReveal.active {
+            display: block;
+        }
+
+        #gameContainer {
+            width: 100%;
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #gameContainer.is-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex !important;
+            width: 100vw;
+            height: 100vh;
+            background: #080710;
+        }
+
+        #gameIframe {
+            flex: 1;
+            border: none;
+            min-height: 0;
+        }
+
+        #gameControlReveal {
+            display: none;
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            z-index: 2200;
+            width: 350px;
+            height: 110px;
+            background: transparent;
+        }
+
+        /* Keep a visible glass surface on browsers without SVG backdrop filters. */
+        #gameControlBar {
+            backdrop-filter: blur(16px) saturate(155%);
+            -webkit-backdrop-filter: blur(16px) saturate(155%);
+        }
+
+        #gameControlBar::after { display: none !important; }
+
+        #gameControlBar {
+            position: fixed;
+            right: 22px;
+            bottom: 18px;
+            z-index: 2201;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(calc(100% + 24px));
+            transition: transform 320ms cubic-bezier(.22, .68, 0, 1), opacity 220ms ease, visibility 0s linear 320ms;
+        }
+
+        .item-volume-control {
+            display: flex; align-items: center; gap: 7px; padding: 0 4px;
+            color: var(--text, #a99ad9); font: 600 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        }
+        .item-volume-control input { width: 88px; accent-color: #9274f5; cursor: pointer; }
+        .item-volume-control output { min-width: 30px; text-align: right; }
+        #itemVolumeReset { border: 0; background: transparent; color: inherit; padding: 4px; cursor: pointer; }
+        #itemVolumeReset:disabled { opacity: .4; cursor: default; }
+        @media (max-width: 420px) {
+            .item-volume-control { gap: 3px; }
+            .item-volume-control input { width: 60px; }
+            #gameControlBar { right: 8px; }
+        }
+
+        #gameControlBar > button {
+            position: relative;
+            z-index: 2;
+        }
+
+        body.game-controls-active #gameControlReveal,
+        body.tools-controls-active #gameControlReveal {
+            display: block;
+        }
+
+        body:not(.browser-fullscreen).game-controls-active #gameControlReveal,
+        body:not(.browser-fullscreen).tools-controls-active #gameControlReveal {
+            display: block;
+        }
+
+        body.game-controls-active #gameControlReveal:hover + #gameControlBar,
+        body.tools-controls-active #gameControlReveal:hover + #gameControlBar,
+        #gameControlBar:hover,
+        #gameControlBar:focus-within {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition-delay: 0s;
+        }
+
+        body.game-controls-peek #gameControlBar {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition-delay: 0s;
+        }
+
+        :root.aurora-refraction-disabled #gameControlBar {
+            backdrop-filter: blur(16px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+        }
+
+        .iframe-control-btn {
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, .38);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #9270f3, #704ce0);
+            color: white;
+            cursor: pointer;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 220ms cubic-bezier(.22, .68, 0, 1), box-shadow 220ms ease, filter 220ms ease;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 3px rgba(52,30,132,.2), 0 6px 16px rgba(43,30,94,.2);
+        }
+
+        .iframe-control-btn:hover {
+            transform: translateY(-2px) scale(1.045);
+            filter: brightness(1.08);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 10px 20px rgba(43,30,94,.28);
+        }
+
+        .iframe-control-btn:active {
+            transform: scale(.94);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #gameControlBar, .iframe-control-btn { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body class="light">
+
+    <nav role="navigation" class="liquid-glass-toolbar" data-liquid-glass-toolbar>
+        <div class="logo" id="logoBtn" aria-label="Aurora Engine home"><img id="logoImg" src="./engine-files/assets/aurora/aurora-mark.svg"
+                alt="Aurora Engine" class="logo-img"></div>
+        <div class="links" id="navLinks">
+            <a href="#" data-page="home"><img class="nav-icon-image" src="./engine-files/assets/icons/home.png" alt="" aria-hidden="true"><span>Home</span></a>
+            <a href="#" data-page="activity-library"><img class="nav-icon-image" src="./engine-files/assets/icons/activities.png" alt="" aria-hidden="true"><span>Games</span></a>
+            <a href="#" data-page="tools"><img class="nav-icon-image" src="./engine-files/assets/icons/tools.png" alt="" aria-hidden="true"><span>Tools</span></a>
+            <a href="#" data-page="about"><img class="nav-icon-image" src="./engine-files/assets/icons/info.png" alt="" aria-hidden="true"><span>About</span></a>
+            <a href="#" data-page="browser"><img class="nav-icon-image" src="./engine-files/assets/icons/proxy.png" alt="" aria-hidden="true"><span>Proxy</span></a>
+            <a href="#" data-page="settings"><img class="nav-icon-image" src="./engine-files/assets/icons/settings.png" alt="" aria-hidden="true"><span>Settings</span></a>
+            <details class="nav-more">
+                <summary aria-label="More navigation options" title="More"><svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span class="more-label">More</span></summary>
+                <div class="nav-more-menu" id="navMoreMenu"></div>
+            </details>
+        </div>
+    </nav>
+    <div id="gameNavReveal" aria-hidden="true"></div>
+
+    <iframe id="pageIframe" src="./engine-files/home.html?login.live.com&v=recent-show-all-3"></iframe>
+
+    <div id="gameContainer"></div>
+    <div id="gameControlReveal" aria-hidden="true"></div>
+    <div id="gameControlBar" role="toolbar" aria-label="Game and tool controls">
+        <div class="item-volume-control">
+            <i class="fas fa-volume-up" aria-hidden="true"></i>
+            <input id="itemVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Game or tool volume">
+            <output id="itemVolumeValue" for="itemVolume">100%</output>
+            <button id="itemVolumeReset" type="button" title="Use master volume" aria-label="Use master volume">↺</button>
+        </div>
+        <button class="iframe-control-btn fullscreen-btn" title="Toggle Fullscreen" aria-label="Toggle fullscreen">
+            <i class="fas fa-expand" aria-hidden="true"></i>
+        </button>
+        <button class="iframe-control-btn external-btn" title="Open in a new tab" aria-label="Open in a new tab">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <script src="./engine-files/assets/aurora-volume.js"></script>
+    <script>
+        let updateAvailable = false;
+        (function () {
+            'use strict';
+
+            const logoBtn = document.getElementById('logoBtn');
+            const navLinks = document.getElementById('navLinks');
+            const navMore = navLinks.querySelector('.nav-more');
+            const navMoreMenu = document.getElementById('navMoreMenu');
+            const nav = document.querySelector('nav[role="navigation"]');
+            navMore.addEventListener('toggle', () => {
+                nav.classList.toggle('nav-overflow-open', navMore.open);
+            });
+            const pageIframe = document.getElementById('pageIframe');
+            let gameIframe = null;
+            const gameContainer = document.getElementById('gameContainer');
+            const gameNavReveal = document.getElementById('gameNavReveal');
+            const gameControlBar = document.getElementById('gameControlBar');
+            const fullscreenBtn = gameControlBar.querySelector('.fullscreen-btn');
+            const externalBtn = gameControlBar.querySelector('.external-btn');
+            const liquidGlassStylesheetUrl = new URL('./engine-files/assets/liquid-glass/liquid-glass.css', window.location.href).href;
+            const liquidGlassFilterScriptUrl = new URL('./engine-files/assets/liquid-glass/liquid-glass-filter.js?v=overflow-glass-5', window.location.href).href;
+            const observedFrames = new WeakSet();
+            const observedDocuments = new WeakSet();
+            const observedScrollDocuments = new WeakSet();
+            const observedPointerLockDocuments = new WeakSet();
+            const observedGameDocuments = new WeakSet();
+            const observedFullscreenExitDocuments = new WeakSet();
+            const isGameDocument = doc => Boolean(gameIframe && doc?.defaultView === gameIframe.contentWindow);
+            const pointerLockDocuments = new Set();
+            let gameViewActive = false;
+            let gamePointerCaptured = false;
+            let liquidGlassEnabled = localStorage.getItem('aurora-liquid-glass') !== 'false';
+            let alwaysShowTopBar = localStorage.getItem('aurora-always-show-top-bar') !== 'false';
+            document.body.classList.toggle('always-show-top-bar', alwaysShowTopBar);
+            const isTopBarPinned = () => alwaysShowTopBar;
+            let pointerLockPoll = null;
+            let navScrollOffset = 0;
+            let navScrollLimit = null;
+            const scrollNavPositions = new WeakMap();
+
+            function setNavScrollOffset(offset) {
+                if (isTopBarPinned()) {
+                    if (navScrollOffset === 0 && !nav.style.transform && !nav.classList.contains('scroll-nav-hidden') && !nav.classList.contains('game-nav-hidden')) return;
+                    navScrollOffset = 0;
+                    nav.style.transform = '';
+                    nav.classList.remove('scroll-nav-hidden', 'game-nav-hidden');
+                    return;
+                }
+                // Layout is only measured after a resize, never for each scroll event.
+                if (navScrollLimit === null) {
+                    navScrollLimit = nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0) + 24;
+                }
+                const nextOffset = Math.max(0, Math.min(navScrollLimit, offset));
+                if (nextOffset === navScrollOffset) return;
+                navScrollOffset = nextOffset;
+                if (nextOffset > 0) nav.style.setProperty('transform', `translate3d(0, -${nextOffset}px, 0)`, 'important');
+                else nav.style.removeProperty('transform');
+                nav.classList.toggle('scroll-nav-hidden', nextOffset >= navScrollLimit && navScrollLimit > 0);
+            }
+            const invalidateNavScrollLimit = () => { navScrollLimit = null; };
+            window.addEventListener('resize', invalidateNavScrollLimit, { passive: true });
+            if (window.ResizeObserver) new ResizeObserver(invalidateNavScrollLimit).observe(nav);
+
+            function fitNavigation() {
+                if (!navLinks || !navMore || !navMoreMenu) return;
+                const links = Array.from(navLinks.querySelectorAll(':scope > a[data-page]'));
+                navLinks.classList.remove('nav-collapsed');
+                navMore.removeAttribute('open');
+                navMoreMenu.replaceChildren();
+
+                const gap = parseFloat(getComputedStyle(navLinks).gap) || 0;
+                const requiredWidth = links.reduce((total, link) => total + link.getBoundingClientRect().width, 0) + Math.max(0, links.length - 1) * gap;
+                const availableWidth = navLinks.clientWidth;
+                if (requiredWidth <= availableWidth) return;
+
+                links.forEach(link => {
+                    const clone = link.cloneNode(true);
+                    clone.classList.remove('nav-overflow-hidden');
+                    navMoreMenu.appendChild(clone);
+                });
+                navLinks.classList.add('nav-collapsed');
+            }
+
+            function updateActiveNav(state) {
+                const page = state?.view === 'game'
+                    ? 'activity-library'
+                    : (state?.page === 'utilities' ? 'tools' : state?.page);
+                navLinks.querySelectorAll('a[data-page]').forEach(link => {
+                    link.classList.toggle('is-active', link.dataset.page === page);
+                    link.setAttribute('aria-current', link.dataset.page === page ? 'page' : 'false');
+                });
+            }
+
+            function updateGamePointerLockState(sourceDoc = document) {
+                if (sourceDoc !== document) {
+                    if (sourceDoc.pointerLockElement) {
+                        pointerLockDocuments.add(sourceDoc);
+                    } else {
+                        pointerLockDocuments.delete(sourceDoc);
+                    }
+                }
+                const pointerCaptured = Boolean(document.pointerLockElement || pointerLockDocuments.size);
+                if (pointerCaptured === gamePointerCaptured) return;
+                gamePointerCaptured = pointerCaptured;
+                if (pointerCaptured) {
+                    if (!alwaysShowTopBar) nav.classList.add('game-nav-hidden');
+                }
+            }
+
+            // Pointer events inside an iframe do not bubble to the portal.
+            // Translate their coordinates for the non-fullscreen overlays only.
+            function trackEmbeddedPointer(event, view) {
+                if (isFullscreen) return;
+                let x = event.clientX, y = event.clientY;
+                try {
+                    while (view !== window) {
+                        const frame = view.frameElement;
+                        if (!frame) return;
+                        const rect = frame.getBoundingClientRect();
+                        const scaleX = rect.width / (frame.clientWidth || rect.width || 1);
+                        const scaleY = rect.height / (frame.clientHeight || rect.height || 1);
+                        x = rect.left + x * scaleX;
+                        y = rect.top + y * scaleY;
+                        view = frame.ownerDocument.defaultView;
+                    }
+                } catch { return; }
+                const controlsActive = document.body.classList.contains('game-controls-active') ||
+                    document.body.classList.contains('tools-controls-active');
+                document.body.classList.toggle('game-controls-peek',
+                    controlsActive && x >= innerWidth - 350 && y >= innerHeight - 120);
+                if (navOverlayActive()) {
+                    if (y <= 16) revealGameNav();
+                    else hideGameNav();
+                } else if (y <= 72) {
+                    setNavScrollOffset(0);
+                }
+            }
+
+            function observePointerLockDocument(doc) {
+                if (observedPointerLockDocuments.has(doc)) return;
+                observedPointerLockDocuments.add(doc);
+                if (doc !== document) {
+                    doc.addEventListener('pointermove', event => trackEmbeddedPointer(event, doc.defaultView), { passive: true, capture: true });
+                    doc.addEventListener('pointerover', event => trackEmbeddedPointer(event, doc.defaultView), { passive: true, capture: true });
+                }
+                doc.addEventListener('pointerlockchange', () => updateGamePointerLockState(doc));
+                doc.defaultView?.addEventListener('pagehide', () => {
+                    pointerLockDocuments.delete(doc);
+                    updateGamePointerLockState();
+                }, { once: true });
+            }
+
+            // Games own their rendering. Only observe pointer-lock changes needed by
+            // the overlay, including changes in nested game frames.
+            function observeGamePointerLocks(doc) {
+                if (!doc?.documentElement || observedGameDocuments.has(doc)) return;
+                observedGameDocuments.add(doc);
+                observePointerLockDocument(doc);
+                observeFullscreenExitKeys(doc);
+                const visitFrame = frame => {
+                    try { observeGamePointerLocks(frame.contentDocument); }
+                    catch (error) { if (error.name !== 'SecurityError') throw error; }
+                };
+                doc.querySelectorAll('iframe, frame').forEach(visitFrame);
+                doc.addEventListener('load', event => {
+                    if (event.target?.matches?.('iframe, frame')) visitFrame(event.target);
+                }, true);
+            }
+
+            function navOverlayActive() {
+                return gameViewActive || (activeControlSurface === 'tools' && isFullscreen);
+            }
+
+            function revealGameNav() {
+                updateGamePointerLockState();
+                if (!navOverlayActive() || gamePointerCaptured) return;
+                nav.classList.remove('game-nav-hidden');
+            }
+
+            function hideGameNav() {
+                if (alwaysShowTopBar || !navOverlayActive() || gamePointerCaptured || nav.matches(':hover')) return;
+                nav.classList.add('game-nav-hidden');
+            }
+
+            function setGameViewActive(active) {
+                const changed = gameViewActive !== active;
+                gameViewActive = active;
+                if (changed) window.dispatchEvent(new CustomEvent('aurora-game-activity', { detail: active }));
+                nav.classList.toggle('game-nav-hidden', !alwaysShowTopBar && (active || (activeControlSurface === 'tools' && isFullscreen)));
+                gameNavReveal.classList.toggle('active', active || (activeControlSurface === 'tools' && isFullscreen));
+                if (active) {
+                    if (!isFullscreen) setNavScrollOffset(0);
+                    updateGamePointerLockState();
+                } else {
+                    setNavScrollOffset(0);
+                    if (pointerLockPoll !== null) {
+                        window.clearInterval(pointerLockPoll);
+                        pointerLockPoll = null;
+                    }
+                    gamePointerCaptured = false;
+                    pointerLockDocuments.clear();
+                }
+            }
+
+            window.addEventListener('pointermove', (event) => {
+                if (!navOverlayActive()) return;
+                updateGamePointerLockState();
+                if (gamePointerCaptured) return;
+                if (event.clientY <= 16) {
+                    revealGameNav();
+                } else {
+                    hideGameNav();
+                }
+            }, { passive: true });
+
+            window.addEventListener('pointermove', event => {
+                const nearControls = !document.body.classList.contains('browser-fullscreen')
+                    && (document.body.classList.contains('game-controls-active') || document.body.classList.contains('tools-controls-active'))
+                    && event.clientX >= innerWidth - 350 && event.clientY >= innerHeight - 120;
+                document.body.classList.toggle('game-controls-peek', nearControls);
+            }, { passive: true });
+
+            gameNavReveal.addEventListener('pointermove', revealGameNav);
+            gameNavReveal.addEventListener('pointerenter', revealGameNav);
+            gameNavReveal.addEventListener('pointerleave', hideGameNav);
+            nav.addEventListener('pointerleave', hideGameNav);
+            document.addEventListener('pointerlockchange', () => updateGamePointerLockState());
+
+            window.addEventListener('pointermove', (event) => {
+                if (!gameViewActive && event.clientY <= 72) setNavScrollOffset(0);
+            }, { passive: true });
+
+            window.addEventListener('wheel', (event) => {
+                if (gameViewActive || Math.abs(event.deltaY) < 1) return;
+                setNavScrollOffset(navScrollOffset + event.deltaY);
+            }, { passive: true, capture: true });
+
+            window.addEventListener('message', (event) => {
+                if (gameViewActive || !['aurora-nav-scroll', 'celestrium-nav-scroll'].includes(event.data?.type)) return;
+                if (isTopBarPinned()) return;
+                const delta = Number(event.data.delta);
+                if (Number.isFinite(delta) && Math.abs(delta) > 0) {
+                    setNavScrollOffset(navScrollOffset + delta);
+                } else if (event.data.direction === 'down' || event.data.direction === 'up') {
+                    setNavScrollOffset(navScrollOffset + (event.data.direction === 'down' ? 40 : -40));
+                }
+            });
+
+            function installLiquidGlassFilter(doc) {
+                if (!doc.body || doc.getElementById('aurora-liquid-glass-runtime')) return;
+                const script = doc.createElement('script');
+                script.id = 'aurora-liquid-glass-runtime';
+                script.src = liquidGlassFilterScriptUrl;
+                script.async = false;
+                (doc.head || doc.documentElement).appendChild(script);
+            }
+
+            function setDocumentLiquidGlass(doc, enabled, visited = new WeakSet()) {
+                if (!doc?.documentElement || visited.has(doc) || isGameDocument(doc)) return;
+                visited.add(doc);
+                if (enabled) installLiquidGlassFilter(doc);
+                let override = doc.getElementById('aurora-liquid-glass-disabled-overrides');
+                if (!enabled) {
+                    doc.documentElement.classList.add('aurora-refraction-disabled');
+                    if (!override) {
+                        override = doc.createElement('style');
+                        override.id = 'aurora-liquid-glass-disabled-overrides';
+                        (doc.head || doc.documentElement).appendChild(override);
+                    }
+                    override.textContent = `
+                        :root.aurora-refraction-disabled :is(
+                            button, input[type="button"], input[type="submit"], input[type="reset"], input[type="range"],
+                            input[type="text"], input[type="search"], input[type="url"], input[type="email"],
+                            input[type="password"], input[type="number"], input[type="tel"], input:not([type]),
+                            textarea, select, a[data-page], nav a, [role="button"], [role="menuitem"], [role="tab"],
+                            [role="switch"], .btn, .button, .iframe-control-btn, .switch .slider, .toggle-switch .slider
+                        ) {
+                            backdrop-filter: none !important;
+                            -webkit-backdrop-filter: none !important;
+                        }
+                        :root.aurora-refraction-disabled :is(
+                            .carousel-item, .game-card, .item-card, .about-card, .about-side, .about-features li,
+                            .faq details, .editors-wrapper, .play-random-card, .setting-row, .card, .item, .items-container
+                        ) {
+                            backdrop-filter: none !important;
+                            -webkit-backdrop-filter: none !important;
+                        }
+                        :root.aurora-refraction-disabled :is(#playRandomBtn, .play-random-btn, #random-btn, .random-btn) {
+                            backdrop-filter: none !important;
+                            -webkit-backdrop-filter: none !important;
+                        }
+                        :root.aurora-refraction-disabled nav.liquid-glass-toolbar,
+                        :root.aurora-refraction-disabled #gameControlBar {
+                            backdrop-filter: blur(6px) !important;
+                            -webkit-backdrop-filter: blur(6px) !important;
+                        }
+                        :root.aurora-refraction-disabled #search,
+                        :root.aurora-refraction-disabled .search-box,
+                        :root.aurora-refraction-disabled #random-btn {
+                            backdrop-filter: none !important;
+                            -webkit-backdrop-filter: none !important;
+                        }
+                        :root.aurora-refraction-disabled .animations-glass-control .switch-thumb-clone {
+                            filter: none !important;
+                        }
+                        :root.aurora-refraction-disabled .animations-glass-control .switch-thumb {
+                            backdrop-filter: none !important;
+                            -webkit-backdrop-filter: none !important;
+                        }
+                    `;
+                } else {
+                    doc.documentElement.classList.remove('aurora-refraction-disabled');
+                    override?.remove();
+                }
+
+                doc.querySelectorAll('iframe, frame').forEach((frame) => {
+                    try { setDocumentLiquidGlass(frame.contentDocument, enabled, visited); }
+                    catch (error) { if (error.name !== 'SecurityError') throw error; }
+                });
+            }
+
+            function setLiquidGlassEnabled(enabled) {
+                liquidGlassEnabled = Boolean(enabled);
+                localStorage.setItem('aurora-liquid-glass', String(liquidGlassEnabled));
+                [pageIframe, gameIframe].forEach(frame => {
+                    frame?.contentWindow?.postMessage({ type: 'liquidGlassChange', enabled: liquidGlassEnabled }, '*');
+                });
+                const visited = new WeakSet();
+                setDocumentLiquidGlass(document, liquidGlassEnabled, visited);
+                [pageIframe, gameIframe].forEach((frame) => {
+                    try { setDocumentLiquidGlass(frame?.contentDocument, liquidGlassEnabled, visited); }
+                    catch (error) { if (error.name !== 'SecurityError') throw error; }
+                });
+            }
+
+            function applyLiquidGlassStyles(doc) {
+                if (!doc || !doc.documentElement) return;
+                if (isGameDocument(doc)) {
+                    observeGamePointerLocks(doc);
+                    return;
+                }
+                observePointerLockDocument(doc);
+                if (doc.URL === 'about:blank') return;
+
+                if (!doc.getElementById('aurora-ios-scroll-style')) {
+                    const scrollStyle = doc.createElement('style');
+                    scrollStyle.id = 'aurora-ios-scroll-style';
+                    scrollStyle.textContent = `
+                        html, body {
+                            -webkit-overflow-scrolling: touch !important;
+                            overscroll-behavior-y: auto !important;
+                            touch-action: pan-y pinch-zoom;
+                        }
+                        body { overflow-y: auto !important; }
+                    `;
+                    (doc.head || doc.documentElement).appendChild(scrollStyle);
+                }
+
+                setDocumentLiquidGlass(doc, liquidGlassEnabled);
+
+                doc.documentElement.classList.toggle('liquid-motion-disabled', localStorage.getItem('aurora-animations') === 'false');
+                if (!doc.getElementById('aurora-liquid-glass')) {
+                    const stylesheet = doc.createElement('link');
+                    stylesheet.id = 'aurora-liquid-glass';
+                    stylesheet.rel = 'stylesheet';
+                    stylesheet.href = liquidGlassStylesheetUrl;
+                    stylesheet.disabled = !liquidGlassEnabled;
+                    (doc.head || doc.documentElement).appendChild(stylesheet);
+                }
+
+                if (!observedScrollDocuments.has(doc)) {
+                    observedScrollDocuments.add(doc);
+                    if (doc !== document) doc.documentElement.setAttribute('data-aurora-scroll-handled', '');
+                    const view = doc.defaultView;
+                    view?.addEventListener('pointermove', (event) => {
+                        if (!gameViewActive && event.clientY <= 72) {
+                            setNavScrollOffset(0);
+                        }
+                    }, { passive: true });
+                    const updateToolbarScrollState = (event) => {
+                        const eventTarget = event?.target;
+                        const rootScrollTop = view.scrollY || doc.documentElement.scrollTop || doc.body?.scrollTop || 0;
+                        const isElementScroller = eventTarget && eventTarget.nodeType === Node.ELEMENT_NODE &&
+                            typeof eventTarget.scrollTop === 'number';
+                        const scrollSource = isElementScroller ? eventTarget : doc;
+                        const scrollTop = isElementScroller
+                            ? Math.max(rootScrollTop, eventTarget.scrollTop)
+                            : rootScrollTop;
+                        const scrolled = scrollTop > 0;
+                        const toolbar = nav;
+                        if (toolbar && toolbar.classList.contains('liquid-glass-scrolled') !== scrolled) {
+                            toolbar.classList.toggle('liquid-glass-scrolled', scrolled);
+                        }
+
+                        if (toolbar && !gameViewActive && !isTopBarPinned()) {
+                            const previousTop = scrollNavPositions.get(scrollSource) ?? 0;
+                            if (scrollTop <= 4) {
+                                setNavScrollOffset(0);
+                            } else if (scrollTop > previousTop + 2) {
+                                setNavScrollOffset(Infinity);
+                            } else if (scrollTop < previousTop - 2) {
+                                setNavScrollOffset(0);
+                            }
+                            scrollNavPositions.set(scrollSource, scrollTop);
+                        }
+                        window.dispatchEvent(new CustomEvent('liquidGlassToolbarScroll', { detail: scrolled }));
+                    };
+                    doc.addEventListener('scroll', updateToolbarScrollState, { passive: true, capture: true });
+                    const handleScrollGesture = (event) => {
+                        if (gameViewActive || isTopBarPinned()) return;
+                        if (Math.abs(event.deltaY) < 1) return;
+                        setNavScrollOffset(navScrollOffset + event.deltaY);
+                    };
+                    view?.addEventListener('wheel', handleScrollGesture, { passive: true, capture: true });
+                    updateToolbarScrollState();
+                }
+
+                if (observedDocuments.has(doc)) return;
+                observedDocuments.add(doc);
+
+                const observeFrame = (frame) => {
+                    if (observedFrames.has(frame)) return;
+                    observedFrames.add(frame);
+                    frame.addEventListener('load', () => applyLiquidGlassStyles(frame.contentDocument));
+                    try {
+                        applyLiquidGlassStyles(frame.contentDocument);
+                    } catch (error) {
+                        if (error.name !== 'SecurityError') throw error;
+                    }
+                };
+
+                doc.querySelectorAll('iframe, frame').forEach(observeFrame);
+                new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        mutation.addedNodes.forEach((node) => {
+                            if (node.nodeType !== Node.ELEMENT_NODE) return;
+                            if (node.matches('iframe, frame')) observeFrame(node);
+                            node.querySelectorAll('iframe, frame').forEach((frame) => {
+                                observeFrame(frame);
+                            });
+                        });
+                    });
+                }).observe(doc.documentElement, { childList: true, subtree: true });
+            }
+
+            function updateLiquidGlassMotion(enabled) {
+                const visitedDocuments = new WeakSet();
+                const updateDocument = (doc) => {
+                    if (!doc || !doc.documentElement || visitedDocuments.has(doc) || isGameDocument(doc)) return;
+                    visitedDocuments.add(doc);
+                    doc.documentElement.classList.toggle('liquid-motion-disabled', !enabled);
+                    doc.querySelectorAll('iframe, frame').forEach((frame) => {
+                        try {
+                            updateDocument(frame.contentDocument);
+                        } catch (error) {
+                            if (error.name !== 'SecurityError') throw error;
+                        }
+                    });
+                };
+
+                updateDocument(document);
+                [pageIframe, gameIframe].forEach((frame) => {
+                    try {
+                        updateDocument(frame?.contentDocument);
+                    } catch (error) {
+                        if (error.name !== 'SecurityError') throw error;
+                    }
+                });
+            }
+
+            updateLiquidGlassMotion(localStorage.getItem('aurora-animations') !== 'false');
+            applyLiquidGlassStyles(document);
+            [pageIframe, gameIframe].forEach((frame) => {
+                if (!frame) return;
+                frame.addEventListener('load', () => applyLiquidGlassStyles(frame.contentDocument));
+                try {
+                    applyLiquidGlassStyles(frame.contentDocument);
+                } catch (error) {
+                    if (error.name !== 'SecurityError') throw error;
+                }
+            });
+
+            // If a child page requested an item launch, load it immediately.
+            // (Used to route clicks directly to index.html instead of triggering any file picker.)
+            const pendingOpenUrl = (() => {
+                try {
+                    return sessionStorage.getItem('aurora-open-url');
+                } catch (e) {
+                    return null;
+                }
+            })();
+
+            // If we are already navigating with history params, don't also auto-open
+            // from pendingOpenUrl (otherwise Back may require 2 clicks).
+            const hasViewParam = (() => {
+                try {
+                    return new URLSearchParams(window.location.search).get('view');
+                } catch (e) {
+                    return null;
+                }
+            })();
+
+            // --- History state helpers ---
+            // URL params used so Back/Forward restores reliably (and refresh works).
+            const getViewFromUrl = () => {
+
+                const params = new URLSearchParams(window.location.search);
+                const view = params.get('view');
+                if (view === 'page') {
+                    return { view: 'page', page: params.get('page') || 'home' };
+                }
+                if (view === 'game') {
+                    const url = params.get('url');
+                    if (url) return { view: 'game', url };
+                }
+                return null;
+            };
+
+            const setUrlFromState = (state) => {
+                const params = new URLSearchParams(window.location.search);
+                // Always rewrite our view params so the address bar matches.
+                params.set('view', state?.view === 'game' ? 'game' : 'page');
+
+                if (state?.view === 'page') {
+                    params.set('page', state.page || 'home');
+                }
+
+                if (state?.view === 'game') {
+                    params.set('url', state.url);
+                }
+
+                // Remove the other mode's params to avoid stale values.
+                params.delete('page');
+                if (state?.view === 'page') params.set('page', state.page || 'home');
+
+                params.delete('url');
+                if (state?.view === 'game') params.set('url', state.url);
+
+                const qs = params.toString();
+                return window.location.pathname + (qs ? ('?' + qs) : '');
+            };
+
+            // Helper: resolve a relative URL to absolute for src comparison
+            const resolveUrl = (relative) => {
+                try {
+                    return new URL(relative, window.location.href).href;
+                } catch (e) {
+                    return relative;
+                }
+            };
+
+            // Track current iframe URLs ourselves — contentWindow.location.replace()
+            // doesn't update the .src attribute synchronously, so we need our own record.
+            let _pageIframeSrc = resolveUrl('./engine-files/home.html?login.live.com&v=recent-show-all-3');
+            let _gameIframeSrc = null;
+            let isFullscreen = false;
+            let activeControlSurface = null;
+            const fullscreenExitKeys = new Set();
+            let fullscreenExitHoldTimer = null;
+
+            function clearFullscreenExitHold() {
+                if (fullscreenExitHoldTimer !== null) {
+                    window.clearTimeout(fullscreenExitHoldTimer);
+                    fullscreenExitHoldTimer = null;
+                }
+                fullscreenExitKeys.clear();
+            }
+
+            function isFullscreenExitKey(event) {
+                const isEscape = event.key === 'Escape' || event.code === 'Escape';
+                const isControl = event.key === 'Control' || event.code?.startsWith('Control');
+                return { isEscape, isControl };
+            }
+
+            function handleFullscreenExitKeydown(event) {
+                if (!isFullscreen) return;
+                const { isEscape, isControl } = isFullscreenExitKey(event);
+                if (isControl) fullscreenExitKeys.add('Control');
+                if (isEscape) {
+                    fullscreenExitKeys.add('Escape');
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+                if (!fullscreenExitKeys.has('Control') || !fullscreenExitKeys.has('Escape') || fullscreenExitHoldTimer !== null) return;
+
+                fullscreenExitHoldTimer = window.setTimeout(() => {
+                    fullscreenExitHoldTimer = null;
+                    if (!isFullscreen || !fullscreenExitKeys.has('Control') || !fullscreenExitKeys.has('Escape')) return;
+                    setFullscreen(false);
+                }, 1000);
+            }
+
+            function handleFullscreenExitKeyup(event) {
+                const { isEscape, isControl } = isFullscreenExitKey(event);
+                if (!isEscape && !isControl) return;
+                clearFullscreenExitHold();
+            }
+
+            function observeFullscreenExitKeys(doc) {
+                if (!doc?.documentElement || observedFullscreenExitDocuments.has(doc)) return;
+                observedFullscreenExitDocuments.add(doc);
+                const view = doc.defaultView;
+                if (view && view !== window) {
+                    view.addEventListener('keydown', handleFullscreenExitKeydown, true);
+                    view.addEventListener('keyup', handleFullscreenExitKeyup, true);
+                }
+                const visitFrame = frame => {
+                    try { observeFullscreenExitKeys(frame.contentDocument); }
+                    catch (error) { if (error.name !== 'SecurityError') throw error; }
+                };
+                doc.querySelectorAll('iframe, frame').forEach(visitFrame);
+                doc.addEventListener('load', event => {
+                    if (event.target?.matches?.('iframe, frame')) visitFrame(event.target);
+                }, true);
+            }
+
+            function setFullscreen(enabled) {
+                isFullscreen = Boolean(enabled);
+                if (!isFullscreen) clearFullscreenExitHold();
+                document.body.classList.toggle('browser-fullscreen', isFullscreen);
+                if (isFullscreen) document.body.classList.remove('game-controls-peek');
+                document.body.classList.toggle('always-show-top-bar', alwaysShowTopBar);
+                gameContainer.classList.toggle('is-fullscreen', activeControlSurface === 'game' && isFullscreen);
+                document.body.classList.toggle('tools-fullscreen', activeControlSurface === 'tools' && isFullscreen);
+                nav.classList.toggle('game-nav-hidden', !alwaysShowTopBar && (isFullscreen || activeControlSurface === 'game'));
+                gameNavReveal.classList.toggle('active', activeControlSurface === 'game' || (activeControlSurface === 'tools' && isFullscreen));
+                fullscreenBtn.innerHTML = isFullscreen ? '<i class="fas fa-compress" aria-hidden="true"></i>' : '<i class="fas fa-expand" aria-hidden="true"></i>';
+                fullscreenBtn.title = isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen';
+                fullscreenBtn.setAttribute('aria-label', fullscreenBtn.title);
+                if (!isFullscreen && activeControlSurface === 'game') hideGameNav();
+            }
+
+            function closeGame() {
+                const previousFrame = gameIframe;
+                gameIframe = null;
+                _gameIframeSrc = null;
+                previousFrame?.remove();
+                if (pointerLockPoll !== null) {
+                    window.clearInterval(pointerLockPoll);
+                    pointerLockPoll = null;
+                }
+                pointerLockDocuments.clear();
+
+                if (isFullscreen) {
+                    setFullscreen(false);
+                }
+            }
+
+            const applyState = (state) => {
+                if (!state) return;
+                updateActiveNav(state);
+                if (state.view === 'page') {
+                    window.auroraVolume.activate(null, null);
+                    setGameViewActive(false);
+                    closeGame();
+                    activeControlSurface = state.page === 'tools' || state.page === 'utilities' ? 'tools' : null;
+                    document.body.classList.toggle('tools-controls-active', activeControlSurface === 'tools');
+                    document.body.classList.remove('game-controls-active', 'tools-fullscreen');
+                    isFullscreen = false;
+                    nav.classList.remove('game-nav-hidden');
+                    pageIframe.style.display = 'block';
+                    gameContainer.style.display = 'none';
+
+                    const pageFile = state.page === 'utilities' ? 'tools' : state.page;
+                    const absUrl = resolveUrl('./engine-files/' + pageFile + '.html?login.live.com');
+                    if (_pageIframeSrc !== absUrl) {
+                        _pageIframeSrc = absUrl;
+                        // Use location.replace() so this page switch does NOT create
+                        // an extra entry in Chrome's joint session history. The parent's
+                        // pushState already owns the history entry for this navigation.
+                        try {
+                            pageIframe.contentWindow.location.replace(absUrl);
+                        } catch (e) {
+                            pageIframe.src = './engine-files/' + pageFile + '.html?login.live.com';
+                        }
+                    }
+                    return;
+                }
+
+                if (state.view === 'game') {
+                    activeControlSurface = 'game';
+                    document.body.classList.add('game-controls-active');
+                    document.body.classList.remove('tools-controls-active', 'tools-fullscreen');
+                    setGameViewActive(true);
+                    if (alwaysShowTopBar) {
+                        nav.classList.remove('game-nav-hidden');
+                        document.body.classList.add('always-show-top-bar');
+                    }
+                    pageIframe.style.display = 'none';
+                    gameContainer.style.display = 'flex';
+
+                    const raw = String(state.url).split('?')[0];
+                    // Fix relative paths (e.g. ./activities/...) from engine-files context
+                    // so they resolve correctly relative to the site root with engine-files/ prefix
+                    const fixedRaw = raw.startsWith('./') && !raw.startsWith('./engine-files/')
+                        ? './engine-files/' + raw.slice(2)
+                        : raw;
+                    const absUrl = fixedRaw.endsWith('.html')
+                        ? resolveUrl(fixedRaw + '?login.live.com')
+                        : resolveUrl((fixedRaw.endsWith('/') ? fixedRaw : (fixedRaw + '/')) + 'index.html?login.live.com');
+
+                    window.auroraVolume.activate(absUrl.split('?')[0], gameIframe);
+                    if (!gameIframe || _gameIframeSrc !== absUrl) {
+                        closeGame();
+                        _gameIframeSrc = absUrl;
+                        // Recreate the iframe element entirely so it starts with zero
+                        // navigation history. This is the most reliable way to prevent
+                        // Chrome's joint session history from treating the game load as
+                        // a separate Back/Forward step.
+                        const newFrame = document.createElement('iframe');
+                        newFrame.id = 'gameIframe';
+                        newFrame.style.flex = '1';
+                        newFrame.style.border = 'none';
+                        newFrame.style.minHeight = '0';
+                        newFrame.addEventListener('pointerenter', event => {
+                            if (!isFullscreen) {
+                                document.body.classList.remove('game-controls-peek');
+                                if (event.clientY > 16) hideGameNav();
+                            }
+                        });
+                        newFrame.addEventListener('load', () => {
+                            if (gameIframe !== newFrame) return;
+                            window.auroraVolume.activate(absUrl.split('?')[0], newFrame);
+                            if (pointerLockPoll !== null) {
+                                window.clearInterval(pointerLockPoll);
+                                pointerLockPoll = null;
+                            }
+                            const gameDoc = newFrame.contentDocument;
+                            if (gameDoc) {
+                                observeGamePointerLocks(gameDoc);
+                            } else {
+                                // Opaque frames cannot be observed directly.
+                                pointerLockPoll = window.setInterval(updateGamePointerLockState, 250);
+                            }
+                        });
+                        newFrame.src = absUrl;
+                        gameIframe = newFrame;
+                        gameContainer.appendChild(newFrame);
+                    }
+                    return;
+                }
+            };
+
+            pageIframe.addEventListener('load', () => {
+                if (pageIframe.contentDocument) observeFullscreenExitKeys(pageIframe.contentDocument);
+                if (activeControlSurface === 'tools') {
+                    window.auroraVolume.activate((_pageIframeSrc || pageIframe.src).split('?')[0], pageIframe);
+                }
+            });
+            if (pageIframe.contentDocument) observeFullscreenExitKeys(pageIframe.contentDocument);
+
+            const replaceState = (state) => {
+                try {
+                    history.replaceState(state, '', setUrlFromState(state));
+                } catch (e) { }
+                applyState(state);
+            };
+
+            const pushState = (state) => {
+                try {
+                    history.pushState(state, '', setUrlFromState(state));
+                } catch (e) { }
+                applyState(state);
+            };
+
+            // Initial state:
+            // 1) URL params (view=...)
+            // 2) pendingOpenUrl from previous session
+            // 3) default home page
+            let initialState = getViewFromUrl();
+            if (!initialState && pendingOpenUrl && !hasViewParam) {
+                try { sessionStorage.removeItem('aurora-open-url'); } catch (e) { }
+                initialState = { view: 'game', url: pendingOpenUrl };
+            }
+            if (!initialState) initialState = { view: 'page', page: 'home' };
+            replaceState(initialState);
+
+
+
+
+            const ORIGINAL_TITLE = document.title;
+
+            const faviconLinkEl = document.querySelector('link[rel~="icon"]');
+            const ORIGINAL_FAV_HREF = faviconLinkEl ? faviconLinkEl.getAttribute('href') : null;
+
+            function getEffectiveTheme(setting) {
+                if (setting === 'device') {
+                    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                }
+                return setting === 'dark' ? 'dark' : 'light';
+            }
+
+            let escapeKeybind = JSON.parse(localStorage.getItem('aurora-keybind') || 'null');
+            const DEFAULT_ESCAPE_URL = 'https://classroom.google.com';
+            let escapeUrl = localStorage.getItem('aurora-escape-url') || DEFAULT_ESCAPE_URL;
+            let savedThemeSetting = localStorage.getItem('aurora-theme') || 'device';
+            let currentTheme = getEffectiveTheme(savedThemeSetting);
+            let animationsEnabled = localStorage.getItem('aurora-animations') !== 'false';
+
+            function applyThemeSetting(setting) {
+                savedThemeSetting = setting || 'light';
+                localStorage.setItem('aurora-theme', savedThemeSetting);
+                currentTheme = getEffectiveTheme(savedThemeSetting);
+                document.body.classList.remove('light', 'dark');
+                document.body.classList.add(currentTheme);
+                const themeData = { type: 'themeChange', theme: currentTheme, setting: savedThemeSetting, effectiveTheme: currentTheme };
+                if (pageIframe && pageIframe.contentWindow) pageIframe.contentWindow.postMessage(themeData, '*');
+                if (gameIframe && gameIframe.contentWindow) gameIframe.contentWindow.postMessage(themeData, '*');
+            }
+
+            document.body.classList.remove('light', 'dark');
+                document.body.classList.add(currentTheme);
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if ((localStorage.getItem('aurora-theme') || 'device') === 'device') {
+                        applyThemeSetting('device');
+                    }
+                });
+            }
+
+            const savedTitle = localStorage.getItem('aurora-tab-title');
+            if (savedTitle) document.title = savedTitle;
+
+            const savedFavicon = localStorage.getItem('aurora-tab-favicon');
+            if (savedFavicon) setFavicon(savedFavicon);
+
+            // Back/Forward restore
+            window.addEventListener('popstate', (e) => {
+                const st = e.state || getViewFromUrl();
+                if (!st) return;
+                // Re-sync the URL in the address bar (browser already updated it on
+                // popstate, but replaceState ensures our state object is always attached).
+                try { history.replaceState(st, '', setUrlFromState(st)); } catch (err) { }
+                applyState(st);
+            });
+
+            window.addEventListener('pagehide', () => {
+                setGameViewActive(false);
+                closeGame();
+            });
+
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    applyState(history.state || getViewFromUrl() || { view: 'page', page: 'home' });
+                }
+            });
+
+            navLinks.addEventListener('click', e => {
+                const a = e.target.closest && e.target.closest('a[data-page]');
+                if (!a) return;
+                e.preventDefault();
+                const page = a.dataset.page;
+                navMore?.removeAttribute('open');
+                pushState({ view: 'page', page });
+            });
+
+            window.addEventListener('resize', fitNavigation, { passive: true });
+            window.addEventListener('load', fitNavigation, { once: true });
+            requestAnimationFrame(fitNavigation);
+
+            logoBtn.addEventListener('click', () => pushState({ view: 'page', page: 'home' }));
+
+
+            window.addEventListener('message', (e) => {
+                if (e.data?.type === 'auroraGlassReady') {
+                    if (e.source === pageIframe?.contentWindow || e.source === gameIframe?.contentWindow) {
+                        e.source.postMessage({ type: 'liquidGlassChange', enabled: liquidGlassEnabled }, '*');
+                    }
+                    return;
+                }
+                if (e.data.type === 'openItem') {
+                    if (e.data.category && e.data.name) {
+                        try {
+                            const stored = JSON.parse(localStorage.getItem('aurora-recent-games') || '[]');
+                            const recent = Array.isArray(stored) ? stored : [];
+                            const updated = [
+                                { name: e.data.name, category: e.data.category },
+                                ...recent.filter(game => String(game?.name || '').toLowerCase() !== String(e.data.name).toLowerCase())
+                            ];
+                            localStorage.setItem('aurora-recent-games', JSON.stringify(updated));
+                            pageIframe.contentWindow.postMessage({ type: 'recentGamesChanged' }, '*');
+                        } catch (error) { }
+                    }
+                    // Tool pages call into here too; ensure history state always updates.
+                    pushState({ view: 'game', url: e.data.url });
+                } else if (e.data.type === 'openPage') {
+                    const allowedPages = ['home', 'activity-library', 'tools', 'utilities', 'about', 'ai', 'browser', 'settings'];
+                    if (allowedPages.includes(e.data.page)) pushState({ view: 'page', page: e.data.page });
+                } else if (e.data.type === 'triggerKeybind') {
+                    window.location.href = escapeUrl;
+                } else if (e.data.type === 'saveEscapeUrl') {
+                    escapeUrl = e.data.url;
+                    localStorage.setItem('aurora-escape-url', escapeUrl);
+                } else if (e.data.type === 'resetEscapeUrl') {
+                    escapeUrl = DEFAULT_ESCAPE_URL;
+                    localStorage.removeItem('aurora-escape-url');
+                } else if (e.data.type === 'masterVolumeChange') {
+                    window.auroraVolume.setMaster(e.data.value);
+                } else if (e.data.type === 'volumeReset') {
+                    window.auroraVolume.reset();
+                } else if (e.data.type === 'themeChange') {
+                    applyThemeSetting(e.data.theme);
+                } else if (e.data.type === 'animationsChange') {
+                    animationsEnabled = e.data.enabled;
+                    localStorage.setItem('aurora-animations', animationsEnabled ? 'true' : 'false');
+                    updateLiquidGlassMotion(animationsEnabled);
+                    if (pageIframe) pageIframe.contentWindow.postMessage({ type: 'animationsChange', enabled: animationsEnabled }, '*');
+                    if (gameIframe) gameIframe.contentWindow.postMessage({ type: 'animationsChange', enabled: animationsEnabled }, '*');
+                } else if (e.data.type === 'liquidGlassChange') {
+                    setLiquidGlassEnabled(e.data.enabled !== false);
+                } else if (e.data.type === 'alwaysShowTopBarChange') {
+                    alwaysShowTopBar = e.data.enabled !== false;
+                    localStorage.setItem('aurora-always-show-top-bar', String(alwaysShowTopBar));
+                    document.body.classList.toggle('always-show-top-bar', alwaysShowTopBar);
+                    if (alwaysShowTopBar) {
+                        nav.classList.remove('scroll-nav-hidden', 'game-nav-hidden');
+                        nav.style.removeProperty('transform');
+                    }
+                    nav.classList.toggle('game-nav-hidden', !alwaysShowTopBar && (isFullscreen || activeControlSurface === 'game'));
+                    gameNavReveal.classList.toggle('active', !alwaysShowTopBar && (activeControlSurface === 'game' || (activeControlSurface === 'tools' && isFullscreen)));
+                } else if (e.data.type === 'saveKeybind') {
+                    escapeKeybind = e.data.keybind;
+                    localStorage.setItem('aurora-keybind', JSON.stringify(escapeKeybind));
+                } else if (e.data.type === 'resetKeybind') {
+                    escapeKeybind = null;
+                    localStorage.removeItem('aurora-keybind');
+                } else if (e.data.type === 'saveCloak') {
+                    document.title = e.data.title;
+                    localStorage.setItem('aurora-tab-title', e.data.title);
+                } else if (e.data.type === 'resetCloak') {
+                    document.title = ORIGINAL_TITLE;
+                    localStorage.removeItem('aurora-tab-title');
+                } else if (e.data.type === 'saveFavicon') {
+                    setFavicon(e.data.href);
+                    localStorage.setItem('aurora-tab-favicon', e.data.href);
+                } else if (e.data.type === 'resetFavicon') {
+                    if (ORIGINAL_FAV_HREF) setFavicon(ORIGINAL_FAV_HREF);
+                    localStorage.removeItem('aurora-tab-favicon');
+                } else if (e.data.type === 'pageLoaded') {
+                    e.source.postMessage({ type: 'themeChange', theme: currentTheme, setting: savedThemeSetting, effectiveTheme: currentTheme }, '*');
+                    e.source.postMessage({ type: 'animationsChange', enabled: animationsEnabled }, '*');
+                    e.source.postMessage({ type: 'liquidGlassChange', enabled: liquidGlassEnabled }, '*');
+                    const version = document.querySelector('meta[name="app-version"]')?.content;
+                    e.source.postMessage({ type: 'versionUpdate', version: version }, '*');
+                }
+            });
+
+            function setFavicon(href) {
+                try {
+                    let el = document.querySelector('link[rel~="icon"]');
+                    if (!el) {
+                        el = document.createElement('link');
+                        el.rel = 'icon';
+                        document.head.appendChild(el);
+                    }
+                    el.href = href || '';
+                } catch (e) {
+                    console.warn('setFavicon failed', e);
+                }
+            }
+
+            function normalizeKeyName(key) {
+                if (!key) return null;
+                const s = key.toLowerCase();
+                if (s === ' ') return 'space';
+                if (s === 'esc') return 'escape';
+                if (s === 'return') return 'enter';
+                if (s === 'arrowleft' || s === 'arrowright' || s === 'arrowup' || s === 'arrowdown') return s;
+                if (s === 'control' || s === 'ctrl' || s === 'shift' || s === 'alt' || s === 'meta') return null;
+                if (/^f\d{1,2}$/.test(s)) return s;
+                return s.length === 1 ? s : s;
+            }
+
+            function normalizeFromCode(code) {
+                if (!code) return null;
+                if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
+                if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+                return null;
+            }
+
+            function matchesKeybind(e, kb) {
+                if (!kb || !kb.key) return false;
+                const k = normalizeFromCode(e.code) || normalizeKeyName(e.key);
+                return k === kb.key && e.ctrlKey === !!kb.ctrl && e.metaKey === !!kb.meta && e.altKey === !!kb.alt && e.shiftKey === !!kb.shift;
+            }
+
+            document.addEventListener('keydown', e => {
+                if (!escapeKeybind || !escapeKeybind.key) return;
+                if (matchesKeybind(e, escapeKeybind)) {
+                    window.location.href = escapeUrl;
+                }
+            });
+
+            fullscreenBtn.addEventListener('click', () => {
+                setFullscreen(!isFullscreen);
+            });
+
+            window.addEventListener('keydown', handleFullscreenExitKeydown, true);
+            window.addEventListener('keyup', handleFullscreenExitKeyup, true);
+            window.addEventListener('blur', clearFullscreenExitHold);
+
+            externalBtn.addEventListener('click', () => {
+                const currentUrl = activeControlSurface === 'tools'
+                    ? (_pageIframeSrc || pageIframe.src)
+                    : (_gameIframeSrc || gameIframe?.src);
+                if (!currentUrl) return;
+                const cleanUrl = currentUrl.split('?')[0];
+
+                const newTab = window.open('about:blank');
+                newTab.document.write(`
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <link rel="icon" type="image/png" href="./assets/favicons/aboutblank.png?login.live.com">
+                            <title>about:blank</title>
+                            <style>
+                                body { margin: 0; padding: 0; }
+                                iframe { width: 100%; height: 100vh; border: none; display: block; }
+                            </style>
+                            <script>
+                            <\/script>
+                        </head>
+                        <body>
+                            <iframe src="${cleanUrl}?login.live.com"></iframe>
+                        </body>
+                        </html>
+                    `);
+                newTab.document.close();
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            let currentVersion = document.querySelector('meta[name="app-version"]')?.content;
+
+            let checking = false;
+            let gameActive = document.body.classList.contains('game-controls-active');
+            const checkForUpdates = async () => {
+                if (document.hidden || gameActive || checking) return;
+                checking = true;
+                try {
+                    const response = await fetch(window.location.href, { cache: 'no-store' });
+                    const html = await response.text();
+                    const versionTag = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+                    const newVersion = versionTag?.[1];
+
+                    if (!gameActive && newVersion && newVersion !== currentVersion) {
+                        alert('New version detected. Current Version is: ' + currentVersion + '. New Version is: ' + newVersion + ".\n\nThis page will be automatically reloaded. Ganes that save data will save your progress. Unfortunately, you will loose your progress on games that don't save data.");
+                        window.location.reload();
+                    }
+                } catch (error) {
+                    // Offline and local-file browsers may not support this fetch.
+                } finally {
+                    checking = false;
+                }
+            };
+
+            let updateTimer = null;
+            const scheduleChecks = () => {
+                if (updateTimer !== null) clearInterval(updateTimer);
+                updateTimer = null;
+                if (document.hidden || gameActive) return;
+                checkForUpdates();
+                updateTimer = setInterval(checkForUpdates, 5 * 60 * 1000);
+            };
+            scheduleChecks();
+            document.addEventListener('visibilitychange', scheduleChecks);
+            window.addEventListener('aurora-game-activity', event => {
+                gameActive = Boolean(event.detail);
+                scheduleChecks();
+            });
+        })();
+    </script>
+    <script>
+        const allowedBase = "https://celestrium.vercel.app/";
+        // Allow game iframes/runner routes loaded from our own origin to prevent blocked/unauthorized pages.
+        // (This only affects when index.html itself is embedded in a different origin.)
+        let url = window.location.href;
+        let topUrl = "";
+
+        try {
+            topUrl = window.top.location.href;
+        } catch (e) {
+            topUrl = "";
+        }
+
+        const isAllowed =
+            url === "https://celestrium.vercel.app" ||
+            url === "https://celestrium.vercel.app/#login.live.com" ||
+            url === "https://celestrium.vercel.app/?login.live.com" ||
+            url.includes("localhost:8000") ||
+            url.includes("localhost:800") ||
+            topUrl === "about:blank" ||
+            topUrl.includes("app.github.dev") ||
+            url.includes("app.github.dev");
+
+        const isIframed = window.self !== window.top;
+
+        if (isIframed && !isAllowed) {
+            // Instead of hard-blocking games, allow the iframe to load our content.
+            // This prevents "unauthorized access" from breaking game/tool launching.
+            // document.body.innerHTML = "<iframe width='100%' height='100%' src='" + allowedBase + "blocked.html?login.live.com' style='border:none;'></iframe>";
+        }
+
+    </script>
+</body>
+
+</html>

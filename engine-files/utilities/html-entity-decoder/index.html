@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTML Entity Decoder</title>
+  <link rel="icon" type="image/x-icon" href="favicon.png?login.live.com">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f3f2fa;
+      --ink: #211d35;
+      --muted: #6d6682;
+      --panel: rgba(255,255,255,.74);
+      --editor: rgba(248,247,255,.87);
+      --line: rgba(108,86,173,.2);
+      --accent: #7153e8;
+      --accent-end: #9169f2;
+      --rim: rgba(255,255,255,.9);
+      --shadow: 0 14px 38px rgba(58,39,110,.10);
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --canvas: #0a0d1b;
+      --ink: #f3efff;
+      --muted: #a9a2c2;
+      --panel: rgba(28,25,49,.79);
+      --editor: rgba(14,15,33,.78);
+      --line: rgba(184,163,255,.19);
+      --accent: #a48cff;
+      --accent-end: #7851df;
+      --rim: rgba(222,204,255,.19);
+      --shadow: 0 16px 40px rgba(0,0,0,.26);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 8% 0%, rgba(127,90,247,.17), transparent 42%),
+        radial-gradient(ellipse at 95% 90%, rgba(50,180,220,.12), transparent 40%), var(--canvas);
+      display: grid;
+      place-items: center;
+      padding: clamp(20px, 5vw, 64px) 18px;
+    }
+    .workspace {
+      width: min(1100px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: "header header" "input output" "actions actions";
+      gap: 18px;
+    }
+    header {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 2px 12px;
+    }
+    .entity-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 66px;
+      height: 66px;
+      border-radius: 20px;
+      font: 600 1.8rem var(--mono);
+      color: white;
+      background: linear-gradient(145deg, #a48aff, #6341d8);
+      box-shadow: inset 0 2px 2px rgba(255,255,255,.5), inset 0 -3px 5px rgba(48,22,137,.3), 0 8px 20px rgba(100,70,210,.22);
+    }
+    .eyebrow { margin: 0 0 4px; color: var(--accent); font-size: .73rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.035em; line-height: 1.18; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); line-height: 1.5; }
+    .editor {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: clamp(16px, 2.5vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(154,119,255,.08), transparent 50%), var(--panel);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: inset 0 1px 1px var(--rim), var(--shadow);
+    }
+    .control { grid-area: input; }
+    .output { grid-area: output; }
+    .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    label { font-weight: 700; font-size: 1rem; }
+    .badge { color: var(--accent); font: 600 .75rem var(--mono); padding: 4px 8px; border-radius: 8px; background: rgba(138,104,245,.12); }
+    textarea, .panel {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 280px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--editor);
+      color: var(--ink);
+      font: 400 .94rem/1.6 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow: auto;
+      box-shadow: inset 0 2px 5px rgba(46,30,92,.09);
+    }
+    textarea { flex: 1; resize: vertical; }
+    textarea::placeholder, .empty-state { color: var(--muted); }
+    textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .panel { flex: 1; }
+    .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: .82rem; }
+    .control .meta { justify-content: space-between; }
+    .status { display: flex; align-items: center; gap: 7px; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .actions {
+      grid-area: actions;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 2px 0;
+    }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 11px 20px;
+      background: var(--panel);
+      color: var(--ink);
+      font: 650 .95rem/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      box-shadow: inset 0 1px 2px var(--rim), 0 3px 9px var(--shadow);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    .btn-primary { color: white; background: linear-gradient(135deg, #9479ff, #6849dc); border-color: rgba(212,194,255,.5); }
+    @media (hover: hover) { button:hover { transform: translateY(-2px); box-shadow: inset 0 1px 2px var(--rim), 0 6px 16px var(--shadow); } }
+    button:active { transform: translateY(1px) scale(.98); }
+    .tip { margin-left: auto; }
+    .kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; font: .8rem var(--mono); color: var(--ink); }
+    @media (max-width: 700px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "input" "actions" "output"; }
+      .entity-mark { flex-basis: 52px; height: 52px; border-radius: 16px; font-size: 1.4rem; }
+      textarea, .panel { min-height: 160px; }
+      .tip { margin-left: 0; flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="workspace" aria-label="HTML Entity Decoder">
+    <header>
+      <div class="entity-mark" aria-hidden="true">&amp;;</div>
+      <div>
+        <p class="eyebrow">Aurora · Text tools</p>
+        <h1>HTML Entity Decoder</h1>
+        <p class="subtitle">Convert HTML entities into readable text.</p>
+      </div>
+    </header>
+    <section class="editor control">
+      <div class="editor-heading">
+        <label for="inputText">Input</label>
+        <span class="badge">SOURCE</span>
+      </div>
+      <textarea id="inputText" aria-label="Input text area for HTML entity decoding" placeholder="Paste text with HTML entities here..."></textarea>
+      <div class="meta">
+        <span id="charCount">0 characters</span>
+        <span class="status" aria-live="polite">Ready to decode</span>
+      </div>
+    </section>
+    <section class="editor output">
+      <div class="editor-heading">
+        <label for="output">Decoded output</label>
+        <span class="badge">RESULT</span>
+      </div>
+      <div id="output" class="panel empty-state" aria-live="polite" aria-label="Decoded output text">Your decoded text will appear here.</div>
+    </section>
+    <div class="actions">
+      <button type="button" class="btn-primary" id="decodeBtn">Decode</button>
+      <button type="button" class="btn-ghost" id="copyBtn">Copy output</button>
+      <button type="button" class="btn-ghost" id="clearBtn">Clear</button>
+      <span class="meta tip">Shortcut <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></span>
+    </div>
+  </main>
+
+  <script>
+    // --- Aurora Theme Integration ---
+    (function() {
+      function getEffectiveTheme(setting) {
+        if (setting === 'device') {
+          return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        return setting === 'dark' ? 'dark' : 'light';
+      }
+
+      function applyTheme(setting) {
+        const effective = getEffectiveTheme(setting);
+        document.documentElement.classList.toggle('dark', effective === 'dark');
+      }
+
+      function reapplySavedTheme() {
+        const setting = localStorage.getItem('aurora-theme') || 'device';
+        applyTheme(setting);
+      }
+
+      // Apply saved theme on load
+      reapplySavedTheme();
+
+      // Re-apply whenever page is shown (handles bfcache restore when navigating back)
+      window.addEventListener('pageshow', reapplySavedTheme);
+
+      // Listen for theme changes from parent while page is active
+      window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'themeChange') {
+          applyTheme(e.data.theme || e.data.setting || 'light');
+        }
+      });
+    })();
+
+    (() => {
+      const input = document.getElementById('inputText');
+      const output = document.getElementById('output');
+      const decodeBtn = document.getElementById('decodeBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const charCount = document.getElementById('charCount');
+      const status = document.querySelector('.status');
+
+      const ENTITY_MAP = {
+        amp: '&',
+        lt: '<',
+        gt: '>',
+        quot: '"',
+        apos: "'",
+        nbsp: '\u00A0',
+      };
+
+      function decodeEntities(str) {
+        return str.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (_, entity) => {
+          if (entity[0] === '#') {
+            const code = entity[1].toLowerCase() === 'x'
+              ? parseInt(entity.slice(2), 16)
+              : parseInt(entity.slice(1), 10);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+          }
+          return ENTITY_MAP[entity] ?? _;
+        });
+      }
+
+      function setOutput(text) {
+        const trimmed = text.trim();
+        if (!trimmed) {
+          output.textContent = 'Your decoded text will appear here.';
+          output.classList.add('empty-state');
+        } else {
+          output.textContent = text;
+          output.classList.remove('empty-state');
+        }
+      }
+
+      function updateCharCount() {
+        const len = input.value.length;
+        charCount.textContent = `${len.toLocaleString()} character${len === 1 ? '' : 's'}`;
+      }
+
+      function runDecode() {
+        const decoded = decodeEntities(input.value);
+        setOutput(decoded);
+        status.textContent = 'Decoded';
+      }
+
+      function copyOutput() {
+        const text = output.classList.contains('empty-state') ? '' : output.textContent;
+        if (!text) {
+          status.textContent = 'Nothing to copy';
+          return;
+        }
+        navigator.clipboard?.writeText(text).then(() => {
+          status.textContent = 'Copied to clipboard';
+        }).catch(() => {
+          status.textContent = 'Clipboard unavailable';
+        });
+      }
+
+      function clearAll() {
+        input.value = '';
+        setOutput('');
+        updateCharCount();
+        status.textContent = 'Cleared';
+        input.focus();
+      }
+
+      decodeBtn.addEventListener('click', runDecode);
+      copyBtn.addEventListener('click', copyOutput);
+      clearBtn.addEventListener('click', clearAll);
+
+      input.addEventListener('input', () => {
+        updateCharCount();
+        status.textContent = 'Editing…';
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          runDecode();
+        }
+      });
+
+      // Initialize
+      updateCharCount();
+      setOutput('');
+    })();
+  </script>
+</body>
+</html>

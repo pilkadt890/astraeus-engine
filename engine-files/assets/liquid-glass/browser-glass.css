@@ -1,0 +1,305 @@
+/* Shared rendering defaults keep page colors and text sizing consistent. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
+}
+html:has(body.dark), body.dark { color-scheme: dark; }
+body.light { color-scheme: light; }
+:where(button, input[type="search"], input[type="button"], input[type="submit"]) {
+    -webkit-appearance: none;
+    appearance: none;
+}
+input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
+
+/* WebKit does not reliably render SVG filters in backdrop-filter. Use its
+   native backdrop blur with the same surface colors and generated lens light. */
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :where(
+    button, input[type="button"], input[type="submit"], input[type="reset"],
+    input[type="range"], input[type="text"], input[type="search"], input[type="url"],
+    input[type="email"], input[type="password"], input[type="number"], input[type="tel"],
+    input:not([type]), textarea, select, a[data-page], nav a, [role="button"],
+    [role="menuitem"], [role="tab"], [role="switch"], .btn, .button,
+    .iframe-control-btn, .switch .slider, .toggle-switch .slider
+) {
+    -webkit-backdrop-filter: blur(8px) saturate(185%) !important;
+    backdrop-filter: blur(8px) saturate(185%) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :where(
+    .carousel-item, .game-card, .item-card, .about-card, .about-side,
+    .about-features li, .faq details, .editors-wrapper, .play-random-card,
+    .setting-row, .card, .item, .items-container
+) {
+    -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+    backdrop-filter: blur(18px) saturate(160%) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :is(
+    nav.liquid-glass-toolbar, #gameControlBar, .search-box, #search,
+    #random-btn, #playRandomBtn, .play-random-btn, .random-btn
+) {
+    -webkit-backdrop-filter: blur(2px) saturate(130%) !important;
+    backdrop-filter: blur(2px) saturate(130%) !important;
+}
+/* Color the original icon shapes directly so their colors do not depend on
+   browser-specific filter calculations. */
+:root {
+    --search-glyph-color: #697087;
+    --favorite-idle: #858b99;
+    --favorite-active: #e56ba7;
+    --favorite-icon-mask: url("data:image/png;base64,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");
+    --search-icon-mask: url("data:image/png;base64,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");
+}
+body.dark {
+    --search-glyph-color: #a8b1c8;
+    --favorite-idle: #a5abc0;
+    --favorite-active: #f487ba;
+}
+:root .search-glyph {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex: none;
+    background-color: var(--search-glyph-color);
+    -webkit-mask: var(--search-icon-mask) center / contain no-repeat;
+    mask: var(--search-icon-mask) center / contain no-repeat;
+    filter: none !important;
+    pointer-events: none;
+}
+:root .save-game {
+    color: var(--favorite-idle) !important;
+    border-color: rgba(133,139,153,.3) !important;
+    background-color: rgba(244,245,249,.88) !important;
+}
+:root .save-game.is-saved {
+    color: var(--favorite-active) !important;
+    border-color: rgba(229,107,167,.58) !important;
+    background-color: rgba(255,243,249,.94) !important;
+}
+body.dark .save-game {
+    background-color: rgba(40,35,57,.9) !important;
+    border-color: rgba(165,171,192,.34) !important;
+}
+body.dark .save-game.is-saved {
+    background-color: rgba(77,35,63,.92) !important;
+    border-color: rgba(244,135,186,.55) !important;
+}
+.favorite-glyph {
+    display: block;
+    width: 21px;
+    height: 20px;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: var(--favorite-icon-mask) center / contain no-repeat;
+    mask: var(--favorite-icon-mask) center / contain no-repeat;
+    pointer-events: none;
+}
+.favorite-remove .favorite-glyph { width: 15px; height: 14px; }
+
+/* A stronger native backdrop and a shaded lower rim make the WebKit toolbar
+   read as glass even on dark, low-contrast backgrounds. */
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :is(
+    nav.liquid-glass-toolbar, #gameControlBar
+) {
+    -webkit-backdrop-filter: blur(14px) saturate(165%) contrast(1.04) !important;
+    backdrop-filter: blur(14px) saturate(165%) contrast(1.04) !important;
+    background-color: rgba(126,99,190,.18) !important;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.23),
+        inset 0 -4px 7px rgba(61,43,111,.24),
+        0 7px 20px rgba(73,52,130,.2) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark :is(
+    nav.liquid-glass-toolbar, #gameControlBar
+) {
+    background-color: rgba(44,31,70,.5) !important;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.2),
+        inset 0 -4px 7px rgba(0,0,0,.38),
+        0 7px 20px rgba(0,0,0,.3) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-specular-dark, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.24), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.2), transparent 80%),
+        linear-gradient(to bottom, rgba(10,11,16,.42), rgba(10,11,16,.12) 22%,
+            transparent 55%, rgba(161,128,239,.13) 86%, rgba(0,0,0,.24)) !important;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    box-shadow: inset 2px 0 5px rgba(255,255,255,.58),
+        inset -3px 0 7px rgba(201,177,255,.42),
+        inset 0 -2px 4px rgba(255,255,255,.2) !important;
+}
+/* Paint the material explicitly in WebKit. The backdrop remains live, while
+   the lens texture supplies the curved, colored bevel WebKit cannot displace. */
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.19), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.16), transparent 80%),
+        linear-gradient(to bottom, transparent, rgba(161,128,239,.035) 75%, rgba(209,192,255,.13) 96%, transparent) !important;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.2), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.18), transparent 80%),
+        linear-gradient(to bottom, rgba(10,11,16,.22), transparent 46%, rgba(161,128,239,.13) 86%, rgba(0,0,0,.22)) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :is(
+    .search-box, #search, #random-btn, #playRandomBtn, .play-random-btn, .random-btn, #gameControlBar
+) {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none) !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark :is(
+    #gameControlBar
+) {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :where(
+    .switch .slider:before, .toggle-switch .slider:before
+) {
+    -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
+    backdrop-filter: blur(8px) saturate(150%) !important;
+}
+
+/* Carry the same bevel lighting into larger glass panels without replacing
+   their existing colors or artwork. */
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :where(
+    .hero, .settings-heading, .settings-card, .category-section,
+    .category-nav, .search-results, .about-card, .about-side, .glass, #contextMenu, dialog
+) {
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.36),
+        inset 1px 0 3px rgba(255,255,255,.18),
+        inset 0 -3px 6px rgba(67,47,115,.13),
+        0 12px 32px rgba(45,33,88,.12) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark :where(
+    .hero, .settings-heading, .settings-card, .category-section,
+    .category-nav, .search-results, .about-card, .about-side, .glass, #contextMenu, dialog
+) {
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.2),
+        inset 1px 0 3px rgba(211,194,255,.14),
+        inset 0 -3px 6px rgba(0,0,0,.24),
+        0 12px 32px rgba(0,0,0,.2) !important;
+}
+
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none),
+        var(--aurora-glass-specular, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.19), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.16), transparent 80%),
+        linear-gradient(to bottom, transparent, rgba(161,128,239,.035) 75%, rgba(209,192,255,.13) 96%, transparent) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none),
+        var(--aurora-glass-specular-dark, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.2), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.18), transparent 80%),
+        linear-gradient(to bottom, rgba(10,11,16,.22), transparent 46%, rgba(161,128,239,.13) 86%, rgba(0,0,0,.22)) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) :is(.search-box, #search, #random-btn, #gameControlBar) {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none) !important;
+}
+html[data-aurora-renderer="webkit"]:not(.aurora-refraction-disabled) body.dark #gameControlBar {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none) !important;
+}
+
+
+/* Chromium retains its live SVG backdrop refraction. The same static lens
+   highlights used on WebKit add a visible curved rim on top of that backdrop. */
+html[data-aurora-renderer="chromium"]:not(.aurora-refraction-disabled) nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.19), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.16), transparent 80%),
+        linear-gradient(to bottom, transparent, rgba(161,128,239,.035) 75%, rgba(209,192,255,.13) 96%, transparent) !important;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+html[data-aurora-renderer="chromium"]:not(.aurora-refraction-disabled) body.dark nav.liquid-glass-toolbar::after {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none),
+        radial-gradient(ellipse 10% 100% at 0% 50%, rgba(211,194,255,.2), transparent 80%),
+        radial-gradient(ellipse 10% 100% at 100% 50%, rgba(179,157,255,.18), transparent 80%),
+        linear-gradient(to bottom, rgba(10,11,16,.22), transparent 46%, rgba(161,128,239,.13) 86%, rgba(0,0,0,.22)) !important;
+}
+html[data-aurora-renderer="chromium"]:not(.aurora-refraction-disabled) :is(
+    .search-box, #search, #random-btn, #playRandomBtn, .play-random-btn, .random-btn, #gameControlBar
+) {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular, none) !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+}
+html[data-aurora-renderer="chromium"]:not(.aurora-refraction-disabled) body.dark #gameControlBar {
+    background-image: var(--aurora-glass-material, none), var(--aurora-glass-specular-dark, none) !important;
+}
+
+/* Static depth for library cards. These painted highlights are skipped with
+   the card contents when content-visibility hides offscreen cards. */
+:root:not(.aurora-refraction-disabled) :is(
+    #games-container .game-card, #tools-container .tool-card
+)::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    border: 1px solid rgba(255,255,255,.24);
+    background: linear-gradient(145deg, rgba(255,255,255,.15), transparent 22%, transparent 76%, rgba(105,78,165,.09));
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.6),
+        inset 1px 0 3px rgba(255,255,255,.24),
+        inset 0 -2px 4px rgba(65,44,110,.22);
+}
+:root:not(.aurora-refraction-disabled) body.dark :is(
+    #games-container .game-card, #tools-container .tool-card
+)::before {
+    border-color: rgba(217,200,255,.2);
+    background: linear-gradient(145deg, rgba(223,207,255,.09), transparent 22%, transparent 76%, rgba(0,0,0,.12));
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.28),
+        inset 1px 0 3px rgba(215,195,255,.16),
+        inset 0 -2px 4px rgba(0,0,0,.4);
+}
+:root:not(.aurora-refraction-disabled) #games-container .game-card:not(:hover):not(:focus-within):not(:active) {
+    box-shadow: 0 5px 12px rgba(49,34,96,.16), 0 1px 3px rgba(49,34,96,.1) !important;
+}
+/* Match the game library: resting tools use the painted bevel without a
+   separate live backdrop capture. Interaction can still use the full effect. */
+:root:not(.aurora-refraction-disabled) #tools-container .tool-card:not(:hover):not(:focus-within):not(:active) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Keep the card silhouette borderless. The depth is painted inside it. */
+:root:not(.aurora-refraction-disabled) :is(
+    #games-container .game-card, #tools-container .tool-card
+) {
+    border-color: transparent !important;
+    outline: none !important;
+}
+:root:not(.aurora-refraction-disabled) :is(
+    #games-container .game-card, #tools-container .tool-card
+):focus-visible {
+    outline: 2px solid var(--accent, #9477ee) !important;
+    outline-offset: 3px !important;
+}
+:root:not(.aurora-refraction-disabled) :is(
+    #games-container .game-card, #tools-container .tool-card
+)::before {
+    border: 0;
+    -webkit-box-shadow: inset 0 2px 3px rgba(255,255,255,.48),
+        inset 2px 0 4px rgba(255,255,255,.22),
+        inset 0 -3px 5px rgba(65,44,110,.24);
+    box-shadow: inset 0 2px 3px rgba(255,255,255,.48),
+        inset 2px 0 4px rgba(255,255,255,.22),
+        inset 0 -3px 5px rgba(65,44,110,.24);
+}
+:root:not(.aurora-refraction-disabled) body.dark :is(
+    #games-container .game-card, #tools-container .tool-card
+)::before {
+    border: 0;
+    -webkit-box-shadow: inset 0 2px 4px rgba(255,255,255,.36),
+        inset 2px 0 4px rgba(215,195,255,.22),
+        inset 0 -3px 5px rgba(0,0,0,.42);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.36),
+        inset 2px 0 4px rgba(215,195,255,.22),
+        inset 0 -3px 5px rgba(0,0,0,.42);
+}

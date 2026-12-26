@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2C2F33">
+  <meta name="description" content="Ali's iframe Browser">
+  <meta http-equiv="cache-control" content="no-cache, must-revalidate, post-check=0, pre-check=0, no-store">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Iframe Browser</title>
+  <link rel="canonical" href="https://azlancoding.github.io/iframe-browser-pwa/">
+  <meta name="keywords" content="bypass, school, browser in website, cloud browser">
+  <script>
+  /*let d = new Date();
+  //alert(d);
+  
+  let hrs = d.getHours();
+  let min = d.getMinutes();
+  let day = d.getDay();
+  let auth = false;
+  fetch('https://raw.githubusercontent.com/AzlanCoding/iframe-browser-pwa/main/lock.js')
+    .then(response => response.text())
+    .then(data => {
+  let split_str = "/split/";
+  const data_arr = data.split(split_str);
+  let lock = data_arr[1];
+  if (data_arr[0] === "lock") {
+    setInterval(lock,500);
+  }else{
+    alert(data_arr[0]);
+  }
+  console.log(data_arr[0]);
+  });*/
+  </script>
+  <script>
+          let urlStart = "https://google.com/?igu=1";
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.has('url')) {
+            //document.getElementById("URL").value = urlParams.get('url');
+            //document.getElementById("myiframe").src = urlParams.get('url');
+            urlStart = urlParams.get('url');
+          }
+          else {
+            //document.getElementById("URL").value = "https://celestrium-browser.pages.dev/?login.live.com/";
+            //document.getElementById("myiframe").src = "https://celestrium-browser.pages.dev/?login.live.com/";
+            urlStart = "https://google.com/?igu=1";
+          }
+          function googleSearchURL(query) {
+            query = query.trim().split(/\s+/).map(encodeURIComponent).join("+");
+            return "https://www.google.com/search?q=" + query + "&igu=1";
+          }
+
+          function isURLWithProtocol(str) {
+            try {
+              const u = new URL(str);
+              return u.protocol === "http:" || u.protocol === "https:" || u.protocol === "file:";
+            }
+            catch { return false; }
+          }
+
+          function looksLikeDomain(str) {
+            // Has a dot, no spaces, not a sentence (e.g. "example.com")
+            return /^[^\s]+\.[^\s]{2,}$/.test(str) && !/\s/.test(str);
+          }
+
+          const getValidUrl = (input = "") => {
+            const raw = window.decodeURIComponent(input).trim();
+
+            if (isURLWithProtocol(raw)) {
+              if (raw.startsWith("file://")) return raw;
+              return raw.startsWith("http://") ? raw.replace("http://", "https://") : raw;
+            }
+
+            // Absolute local paths like /Users/... or C:/...
+            if (/^(\/|[a-zA-Z]:[\\\/])/.test(raw)) {
+              return "file://" + (raw.startsWith("/") ? raw : ("/" + raw.replace(/\\/g, "/")));
+            }
+
+            // Bare protocol like ://example.com
+            if (/^:\/\//.test(raw)) return "https" + raw;
+
+            // Looks like a domain (e.g. "example.com", "sub.example.co.uk")
+            if (looksLikeDomain(raw)) return "https://" + raw;
+
+            // Treat as a search query
+            return googleSearchURL(raw);
+          };
+          function setCookie(c_name, value, exdays) {
+            var exdate = new Date(); exdate.setDate(exdate.getDate() + exdays);
+            var c_value = escape(value) + ((exdays == null) ? "" : "; expires=" + exdate.toUTCString());
+            document.cookie = c_name + "=" + c_value;
+          }
+
+          function getCookie(c_name) {
+            var c_value = document.cookie;
+            var c_start = c_value.indexOf(" " + c_name + "=");
+            if (c_start == -1) {
+              c_start = c_value.indexOf(c_name + "=");
+            }
+            if (c_start == -1) {
+              c_value = null;
+            }
+            else {
+              c_start = c_value.indexOf("=", c_start) + 1;
+              var c_end = c_value.indexOf(";", c_start);
+              if (c_end == -1) {
+                c_end = c_value.length;
+              }
+              c_value = unescape(c_value.substring(c_start, c_end));
+            }
+            return c_value;
+          }
+
+          if (typeof checkSession === 'function') { checkSession(); }
+
+          function checkCookie() {
+            let user = getCookie("alerted");
+            if (user != "") {
+              alert("Welcome again !");
+            } else {
+              alert("Welcome!");
+            }
+
+          }
+          //document.getElementById("myIframe").src = "https://wwf.org";
+          document.addEventListener("DOMContentLoaded", function () {
+            var iframe = document.getElementById("myIframe");
+            if (!iframe) return;
+            iframe.addEventListener("load", function () {
+              updateURLBar(currentIframeSrc);
+            });
+          });
+
+          document.addEventListener("scroll", function () {
+            var iframe = document.getElementById("myIframe");
+            if (!iframe) return;
+            var style = iframe.style;
+            style.webkitTransform = style.webkitTransform ? "" : "scale(1)";
+          });
+          /*function resizeIframe()
+          {
+           document.getElementById('myIframe').height = 100%;
+          }*/
+          function ResetBox() {
+            if (document.getElementById("URL").value == '') { document.getElementById("URL").value = ''; };
+          }
+          var isUnblocking = false;
+          var currentIframeSrc = urlStart;
+          var currentFileName = "";
+          var currentFileBlobUrl = null;
+
+          function updateURLBar(url) {
+            var urlInput = document.getElementById("URL");
+            if (urlInput && document.activeElement !== urlInput) {
+              urlInput.value = currentFileName ? currentFileName : url;
+            }
+          }
+
+          function openSelectedFile(file) {
+            if (!file) return;
+            if (currentFileBlobUrl) {
+              try { URL.revokeObjectURL(currentFileBlobUrl); } catch (e) { }
+            }
+            currentFileBlobUrl = URL.createObjectURL(file);
+
+            var displayFilePath = "";
+            if (file.path) {
+              displayFilePath = file.path;
+            } else if (file.webkitRelativePath) {
+              displayFilePath = "/" + file.webkitRelativePath;
+            } else if (window.location.protocol === "file:") {
+              var currentDir = decodeURIComponent(window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1));
+              displayFilePath = currentDir + file.name;
+            } else {
+              displayFilePath = "/path/to/" + file.name;
+            }
+
+            currentFileName = displayFilePath;
+            currentIframeSrc = currentFileBlobUrl;
+
+            var objFrame = document.getElementById("myIframe");
+            if (objFrame) {
+              objFrame.src = currentFileBlobUrl;
+            }
+            var urlInput = document.getElementById("URL");
+            if (urlInput) {
+              urlInput.value = displayFilePath;
+            }
+          }
+
+          function triggerOpenFile() {
+            var fileInput = document.getElementById("htmlFileInput");
+            if (fileInput) {
+              fileInput.value = "";
+              fileInput.click();
+            }
+          }
+
+          function handleFileSelect(event) {
+            var file = event.target.files && event.target.files[0];
+            if (file) {
+              openSelectedFile(file);
+            }
+          }
+
+          function loadAndUnblock(url) {
+            var targetUrl = getValidUrl(url);
+
+            if (targetUrl.startsWith("file://")) {
+              var displayPath = targetUrl.replace("file://", "");
+              currentFileName = displayPath;
+              currentIframeSrc = targetUrl;
+              var objFrame = document.getElementById("myIframe");
+              if (objFrame) {
+                objFrame.src = targetUrl;
+              }
+              var urlInput = document.getElementById("URL");
+              if (urlInput) {
+                urlInput.value = displayPath;
+              }
+              return;
+            }
+
+            if (isUnblocking) return;
+            isUnblocking = true;
+            currentFileName = "";
+
+            var objFrame = document.getElementById("myIframe");
+            if (!objFrame) {
+              isUnblocking = false;
+              return;
+            }
+
+            console.log("Starting auto-unblock for:", targetUrl);
+
+            // 1. Spam-click: load target URL multiple times rapidly
+            var spamCount = 8;
+            var spamInterval = 150; // ms
+            var count = 0;
+            var pushedCount = 0;
+
+            var intervalId = setInterval(function () {
+              currentIframeSrc = targetUrl;
+              objFrame.src = targetUrl;
+              count++;
+              pushedCount++;
+              if (count >= spamCount) {
+                clearInterval(intervalId);
+
+                // 2. Wait for redirect/load to settle (e.g., 1.5 seconds)
+                setTimeout(function () {
+                  // 3. Navigate back to find the unblocked page
+                  var backCount = 0;
+                  var maxBacks = 4; // try going back up to 4 times
+
+                  function goBackStep() {
+                    // Safety check: Only navigate back if we actually pushed history states in this navigation
+                    if (backCount < maxBacks && pushedCount > 1) {
+                      console.log("Auto-back step:", backCount + 1);
+                      try { objFrame.contentWindow.history.back(); } catch (e) { /* cross-origin, ignore */ }
+                      backCount++;
+                      pushedCount--;
+                      setTimeout(goBackStep, 350); // 350ms between backs
+                    } else {
+                      isUnblocking = false;
+                      console.log("Auto-unblock sequence finished.");
+                    }
+                  }
+
+                  goBackStep();
+                }, 1500);
+              }
+            }, spamInterval);
+          }
+
+          function LoadPage() {
+            var urlVal = document.getElementById("URL").value;
+            if (urlVal != "") {
+              loadAndUnblock(urlVal);
+            } else {
+              var objFrame = document.getElementById("myIframe");
+              objFrame.src = objFrame.src; // reload current page
+              updateURLBar(currentIframeSrc);
+            }
+          }
+          function ReloadPage() {
+            document.getElementById('myIframe').src += "";
+          }
+          var elem = document.documentElement;
+          function openFullscreen() {
+            if (elem.requestFullscreen) {
+              elem.requestFullscreen();
+            }
+            else if (elem.webkitRequestFullscreen) {
+              elem.webkitRequestFullscreen();
+            }
+            else if (elem.msRequestFullscreen) {
+              elem.msRequestFullscreen();
+            }
+          }
+          function closeFullscreen() {
+            if (document.exitFullscreen) {
+              document.exitFullscreen();
+            }
+            else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+            else if (document.msExitFullscreen) {
+              document.msExitFullscreen();
+            }
+          }
+  </script>
+  <style>
+          .iframe-container {
+            overflow: visible;
+            /* 16:9 aspect ratio */
+            position: relative;
+          }
+
+          :root {
+            --fallback-title-bar-height: 5vh;
+          }
+
+          .draggable {
+            -webkit-app-region: drag;
+          }
+
+          .nonDraggable {
+            -webkit-app-region: no-drag;
+          }
+
+          #child {
+            width: 100%;
+            height: 95vh;
+            flex: 1 1 auto;
+            position: absolute;
+            top: env(titlebar-area-height, var(--fallback-title-bar-height));
+            left: 0;
+            right: 0;
+          }
+
+          .button {
+            background-color: var(--bg-button);
+            border: none;
+            color: var(--text-primary);
+            padding: 16px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 10px;
+            margin: 4px 2px;
+            margin-right: 5px;
+            cursor: pointer;
+            border-radius: 10px;
+            -webkit-app-region: no-drag;
+          }
+
+          fieldset {
+            border: 0px;
+          }
+
+          /* Colour tokens: auto-switch light and dark modes. */
+          :root {
+            --bg-page: #000000;
+            --bg-toolbar: #111111;
+            --bg-input: #333333;
+            --bg-button: #444444;
+            --bg-button-hover: #555555;
+            --text-primary: #ffffff;
+            --text-placeholder: rgba(255, 255, 255, 0.6);
+          }
+
+          :root.light {
+            --bg-page: #ffffff;
+            --bg-toolbar: #f0f0f0;
+            --bg-input: #e0e0e0;
+            --bg-button: #d0d0d0;
+            --bg-button-hover: #bbbbbb;
+            --text-primary: #111111;
+            --text-placeholder: rgba(0, 0, 0, 0.45);
+          }
+
+          body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+          }
+
+          #titleBarContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: env(titlebar-area-height, var(--fallback-title-bar-height));
+            width: 100%;
+            background-color: var(--bg-toolbar);
+          }
+
+          #titleBar {
+            position: absolute;
+            top: 0;
+            display: flex;
+            user-select: none;
+            height: 100%;
+            left: 0;
+            right: 0;
+            color: var(--text-primary);
+            font-weight: bold;
+            text-align: center;
+            align-items: center;
+            padding: 0 10px;
+            gap: 8px;
+            box-sizing: border-box;
+          }
+
+          #titleBar>span {
+            margin: 5px;
+            padding: 0px 32px 0px 32px;
+          }
+
+          #titleBar>input[type="text"] {
+            flex: 1;
+            margin: 0px;
+            border-radius: 5px;
+            border: none;
+            padding: 6px 12px;
+            font-size: 13px;
+            height: 28px;
+            box-sizing: border-box;
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+          }
+
+          #titleBar>input[type="text"]::placeholder {
+            color: var(--text-placeholder);
+            opacity: 1;
+          }
+
+          #titleBar>input[type="button"],
+          #titleBar>input[type="submit"] {
+            flex: 0 0 auto;
+            margin: 0px;
+            border-radius: 5px;
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            height: 28px;
+            box-sizing: border-box;
+            cursor: pointer;
+            background-color: var(--bg-button);
+            color: var(--text-primary);
+            font-weight: 600;
+            transition: all 0.15s ease-in-out;
+          }
+
+          #titleBar>input[type="button"]:hover,
+          #titleBar>input[type="submit"]:hover {
+            background-color: var(--bg-button-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+          }
+
+          #titleBar>input[type="button"]:active,
+          #titleBar>input[type="submit"]:active {
+            transform: translateY(0px);
+            box-shadow: none;
+          }
+
+          #dropOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+          }
+
+          #dropOverlay.active {
+            display: flex;
+          }
+
+          .drop-card {
+            border: 2px dashed #3b82f6;
+            border-radius: 16px;
+            padding: 36px 54px;
+            text-align: center;
+            background: var(--bg-toolbar);
+            color: var(--text-primary);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transform: scale(0.96);
+            transition: transform 0.2s ease;
+          }
+
+          #dropOverlay.active .drop-card {
+            transform: scale(1);
+          }
+
+          .drop-icon {
+            font-size: 42px;
+            margin-bottom: 8px;
+          }
+
+          .drop-title {
+            font-size: 16px;
+            font-weight: 600;
+          }
+
+          #mainContent {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            top: env(titlebar-area-height, var(--fallback-title-bar-height));
+            overflow-y: scroll;
+          }
+  </style>
+</head>
+
+<body>
+  <script>
+    // --- Aurora Theme Integration ---
+    (function() {
+      function getEffectiveTheme(setting) {
+        if (setting === 'device') {
+          return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        return setting === 'dark' ? 'dark' : 'light';
+      }
+
+      function applyTheme(setting) {
+        const effective = getEffectiveTheme(setting);
+        document.documentElement.classList.toggle('light', effective === 'light');
+      }
+
+      // Apply saved theme on load
+      const savedTheme = localStorage.getItem('aurora-theme') || 'device';
+      applyTheme(savedTheme);
+
+      // Listen for theme changes from parent
+      window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'themeChange') {
+          applyTheme(e.data.theme || e.data.setting || 'device');
+        }
+      });
+    })();
+  </script>
+  <div id="dropOverlay">
+    <div class="drop-card">
+      <div class="drop-icon">&#x1F4C4;</div>
+      <div class="drop-title">Drop HTML file to open in BrowserX</div>
+    </div>
+  </div>
+  <div id="titleBarContainer">
+    <div id="titleBar">
+      <input class="nonDraggable" type="text" id="URL" placeholder="Enter a URL or drag a file..." spellcheck="false"
+        value="https://google.com/?igu=1" size="25">
+      <input type="submit" class="frmSubmit" value="Go" onclick="LoadPage()">
+      <input type="button" value="&#x21bb;" onclick="ReloadPage()">
+      <input type="button" value="&#65513;" onclick="history.back()">
+      <input type="button" value="&#65515;" onclick="history.forward()">
+      <input type="button" class="fullscreen" value="&#x26F6;" onclick="openFullscreen()">
+      <input type="button" class="Exitfullscreen" value="Exit Fullscreen" onclick="closeFullscreen()">
+      <input type="button" class="cloudbrowser" value="Proxy"
+        onclick="document.getElementById('URL').value= 'celestrium-browser.pages.dev/?login.live.com'; LoadPage();">
+      <input type="button" class="openFileBtn" value="Open File" onclick="triggerOpenFile()">
+      <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" style="display: none;"
+        onchange="handleFileSelect(event)">
+    </div>
+  </div>
+  <div id="child">
+    <iframe width="100%" height="100%" style="background: var(--bg-page);"
+            src="https://google.com/?igu=1" onload="check()"
+            allow="camera *; microphone *" loading="lazy" name="myIframe" id="myIframe" title="iframe">
+    </iframe>
+  </div>
+  <script>
+          window.onbeforeunload = () => '';
+          var urlbox = document.getElementById("URL");
+          urlbox.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              LoadPage();
+            }
+          });
+          function check() {
+            updateURLBar(currentIframeSrc);
+          }
+
+          var dragCounter = 0;
+
+          function showOverlay() {
+            var iframe = document.getElementById("myIframe");
+            if (iframe) iframe.style.pointerEvents = "none";
+            var overlay = document.getElementById("dropOverlay");
+            if (overlay) overlay.classList.add("active");
+          }
+
+          function hideOverlay() {
+            dragCounter = 0;
+            var iframe = document.getElementById("myIframe");
+            if (iframe) iframe.style.pointerEvents = "auto";
+            var overlay = document.getElementById("dropOverlay");
+            if (overlay) overlay.classList.remove("active");
+          }
+
+          function handleDragEnter(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter++;
+            showOverlay();
+          }
+
+          function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.dataTransfer) {
+              e.dataTransfer.dropEffect = "copy";
+            }
+          }
+
+          function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter--;
+            if (dragCounter <= 0) {
+              hideOverlay();
+            }
+          }
+
+          function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            hideOverlay();
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+              var file = e.dataTransfer.files[0];
+              openSelectedFile(file);
+            }
+          }
+
+          window.addEventListener("dragenter", handleDragEnter, false);
+          document.addEventListener("dragenter", handleDragEnter, false);
+
+          window.addEventListener("dragover", handleDragOver, false);
+          document.addEventListener("dragover", handleDragOver, false);
+
+          window.addEventListener("dragleave", handleDragLeave, false);
+          document.addEventListener("dragleave", handleDragLeave, false);
+
+          window.addEventListener("drop", handleDrop, false);
+          document.addEventListener("drop", handleDrop, false);
+
+          var dropOverlayEl = document.getElementById("dropOverlay");
+          if (dropOverlayEl) {
+            dropOverlayEl.addEventListener("dragover", handleDragOver, false);
+            dropOverlayEl.addEventListener("drop", handleDrop, false);
+          }
+  </script>
+  <script>
+          //alert(document.getElementById("myiframe").src);
+          function checkIframeState() {
+            var iframe = document.getElementById("myIframe");
+            if (!iframe) return;
+            iframe.title = "iframe";
+            try {
+              iframe.contentWindow.history.replaceState(null, "iframe", "https://azlancoding.github.io/iframe-browser-pwa");
+            } catch (error) {
+              // Accessing a cross-origin iframe's history is not permitted.
+            }
+          }
+          setInterval(checkIframeState, 500);
+  </script>
+  <script>
+          let startUrl = "https://google.com/?igu=1";
+          if (typeof urlParams !== 'undefined' && urlParams.has('url')) {
+            startUrl = urlParams.get('url');
+          } else {
+            var tempParams = new URLSearchParams(window.location.search);
+            if (tempParams.has('url')) {
+              startUrl = tempParams.get('url');
+            }
+          }
+          document.getElementById("URL").value = startUrl;
+          document.getElementById("myIframe").src = startUrl;
+  </script>
+</body>
+
+</html>
